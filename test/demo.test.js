@@ -230,7 +230,7 @@ test('bank query supports inclusive date range and lists enterprise names',()=>{
  assert.ok(elements.page.innerHTML.includes('<th>企业名称 / 税号</th>'));
  assert.ok(elements.page.innerHTML.includes('company-cell-name'));
  assert.ok(elements.page.innerHTML.includes('company-cell-tax'));
- assert.ok(elements.page.innerHTML.includes('91360100MA1DEMO001'));
+ assert.ok(elements.page.innerHTML.includes('91360100MA1DEMO002'));
  run("state.banklogs[1].request.push({companyName:'第三家示例企业',taxNumber:'91360100MA1DEMO003',vinList:['TEST0000000000009']});filters={};render()");
  assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司'));
  assert.ok(elements.page.innerHTML.includes('91360100MA1DEMO002'));

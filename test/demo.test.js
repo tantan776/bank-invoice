@@ -28,7 +28,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V1.0 · 独立演示环境'));
+ assert.ok(html.includes('V1.1 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -188,7 +188,7 @@ test('supplier 403 response is recorded in the supplier log without a separate e
  assert.equal(run('supplierHttpStatus(state.supplierlogs[0])'),'4xx/5xx（具体值未模拟）');
  assert.equal(run("state.supplierlogs[0].response.code"),403);
  assert.equal(run('state.banklogs[0].response'),null);
- assert.equal(run("bankResult(state.banklogs[0])"),'未生成响应');
+ assert.equal(run("bankResult(state.banklogs[0])"),'失败');
  assert.equal(run('exceptionCallCount()'),4);
  assert.ok(!run('state.errors'));
 });
@@ -205,7 +205,7 @@ test('bank-facing query records hide technical columns and show business-readabl
  const {run,elements}=setup();
  run("go('banklog')");
  for(const label of ['查询时间','涉及企业数','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
- for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
+ for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应','暂未返回结果'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
  assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));
  assert.ok(!elements.page.innerHTML.includes('接入银行'));
@@ -226,8 +226,21 @@ test('bank-facing status labels avoid exposing transport-level terminology',()=>
  assert.ok(!elements.page.innerHTML.includes('未生成响应'));
  assert.equal(run("bankDisplayResult(state.banklogs[0])"),'失败');
  run("state.banklogs[0].httpStatus=null;go('banklog')");
- assert.ok(elements.page.innerHTML.includes('暂未返回结果'));
- assert.equal(run("bankDisplayResult(state.banklogs[0])"),'暂未返回结果');
+ assert.ok(!elements.page.innerHTML.includes('暂未返回结果'));
+ assert.equal(run("bankDisplayResult(state.banklogs[0])"),'失败');
+});
+test('bank query result only has success and failure; non-200 HTTP is always failure',()=>{
+ const {run,elements}=setup();
+ run("go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('查询结果'));
+ assert.ok(!elements.page.innerHTML.includes('暂未返回结果'));
+ run("state.banklogs[0].response={code:200};state.banklogs[0].httpStatus=502;go('banklog')");
+ assert.equal(run("bankResult(state.banklogs[0])"),'失败','non-200 HTTP overrides any body code');
+ assert.ok(elements.page.innerHTML.includes('失败'));
+ run("state.banklogs[0].response=null;state.banklogs[0].httpStatus=200;go('banklog')");
+ assert.equal(run("bankResult(state.banklogs[0])"),'失败','HTTP 200 without a valid business response is failure');
+ run("state.banklogs[0].httpStatus=null;go('banklog')");
+ assert.equal(run("bankDisplayResult(state.banklogs[0])"),'失败','missing response is represented as failure');
 });
 test('bank business result is determined by response code, not HTTP 200',()=>{
  const {run,elements}=setup();
@@ -286,7 +299,7 @@ test('failed API calls are counted from their respective logs, not manually mana
 test('non-200 gateway responses are counted as transport failures',()=>{
  const {run}=setup();
  run("state.banklogs[0].response=null;state.banklogs[0].httpStatus=502");
- assert.equal(run("bankResult(state.banklogs[0])"),'传输失败');
+ assert.equal(run("bankResult(state.banklogs[0])"),'失败');
  assert.equal(run('exceptionCallCount()'),4);
 });
 test('HTML content escapes untrusted values',()=>{

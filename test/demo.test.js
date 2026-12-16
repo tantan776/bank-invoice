@@ -81,6 +81,7 @@ test('supplier 403 response creates a distinct interface exception',()=>{
  assert.equal(run('state.supplierlogs[0].httpStatus'),null);
  assert.equal(run('state.supplierlogs[0].response.code'),403);
  assert.equal(run('state.supplierlogs[0].response.msg'),'身份校验失败');
+ assert.equal(run('supplierHttpStatus(state.supplierlogs[0])'),'4xx/5xx（具体值未模拟）');
  assert.equal(run('state.errors[0].code'),403);
  assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'未生成响应');

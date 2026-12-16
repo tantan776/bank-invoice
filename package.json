@@ -1,0 +1,13 @@
+{
+  "name": "bank-invoice",
+  "version": "0.1.0",
+  "private": true,
+  "description": "车辆发票服务管理平台（模拟数据）",
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test test/demo.test.js"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

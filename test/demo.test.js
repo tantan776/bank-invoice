@@ -477,7 +477,7 @@ test('supplier call source metadata remains internal while the page only display
  assert.equal(run("supplierSourceLabel(state.supplierlogs[2])"),'内部手动查询');
  assert.equal(run("supplierSourceBank(state.supplierlogs[2])"),'—');
  run("go('supplierlog')");
- assert.equal(run('shown.length'),6);
+ assert.equal(run('shown.length'),5);
  for(const label of ['所属银行','九江银行'])assert.ok(elements.page.innerHTML.includes(label),label);
  for(const hidden of ['调用来源','银行接口调用','内部手动查询'])assert.ok(!elements.page.innerHTML.includes(hidden),hidden);
  assert.ok(!elements.page.innerHTML.includes('name="sourceType"'));
@@ -504,8 +504,8 @@ test('supplier call table and export replace interface/group columns with reques
  for(const label of ['企业名称','税号'])assert.ok(page.includes('<th>'+label+'</th>'));
  for(const label of ['接口名称','企业组数'])assert.ok(!page.includes('<th>'+label+'</th>'));
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
- assert.deepEqual(rows[0],['2026-12-16 10:15:01','银行接口调用','九江银行','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
- assert.deepEqual(rows[2],['2026-12-16 09:40:00','内部手动查询','—','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','—','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
 });
 test('supplier detail hides unavailable config/request IDs and operator identity when there is no login',()=>{
  const {run,elements}=setup();

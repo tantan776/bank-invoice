@@ -141,10 +141,10 @@ test('four menu pages render; standalone exception management is removed',()=>{
  run("go('settings')");
  assert.ok(elements.page.innerHTML.includes('供应商管理'));
 });
-test('invoice page contains six compact overview metric cards in one desktop row',()=>{
+test('invoice page contains five compact overview metric cards in one desktop row',()=>{
  const {run,elements}=setup();
  run("go('invoice')");
- assert.equal((elements.page.innerHTML.match(/class="summary-stat"/g)||[]).length,6);
+ assert.equal((elements.page.innerHTML.match(/class="summary-stat"/g)||[]).length,5);
  assert.ok(elements.page.innerHTML.includes('接入银行'));
  assert.ok(elements.page.innerHTML.includes('涉及企业'));
  assert.ok(elements.page.innerHTML.includes('累计车辆'));
@@ -153,7 +153,7 @@ test('invoice page contains six compact overview metric cards in one desktop row
  assert.ok(elements.page.innerHTML.includes('异常调用累计次数'));
  assert.equal(run('exceptionCallCount()'),6);
  assert.equal(run('requestVinCount(state.banklogs[0])+requestVinCount(state.banklogs[1])'),3);
- assert.ok(html.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
+ assert.ok(html.includes('grid-template-columns:repeat(5,minmax(0,1fr))'));
 });
 test('invoice page displays supplier lockIn status',()=>{
  const {run,elements}=setup();
@@ -528,7 +528,7 @@ test('failed API calls are counted from their respective logs, not manually mana
  assert.equal(run('exceptionCallCount()'),6);
  run("state.banklogs[0].response.code=3001;state.banklogs[0].httpStatus=200;go('invoice')");
  assert.equal(run('exceptionCallCount()'),7);
- assert.ok(elements.page.innerHTML.includes('异常调用次数'));
+ assert.ok(elements.page.innerHTML.includes('异常调用累计次数'));
 });
 test('non-200 gateway responses are counted as transport failures',()=>{
  const {run}=setup();

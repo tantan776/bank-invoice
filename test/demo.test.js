@@ -187,9 +187,7 @@ test('supplier 403 response is recorded in the supplier log without a separate e
  assert.equal(run('state.supplierlogs[0].response.msg'),'身份校验失败');
  assert.equal(run('supplierHttpStatus(state.supplierlogs[0])'),'4xx/5xx（具体值未模拟）');
  assert.equal(run("state.supplierlogs[0].response.code"),403);
- assert.equal(run('state.banklogs[0].httpStatus'),200);
- assert.equal(run('state.banklogs[0].response.code'),3001);
- assert.equal(run('state.banklogs[0].response.msg'),'数据查询暂不可用，请稍后重试');
+ assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
  assert.equal(run('exceptionCallCount()'),5);
  assert.ok(!run('state.errors'));

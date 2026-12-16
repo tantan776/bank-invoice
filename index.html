@@ -460,7 +460,7 @@ function submitQuery(form){
   }
  }
  if(supplier){
-  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/plain/v1/data/vin'),type:'获取企业 VIN 状态',httpStatus,response:response||null,request,response});
+  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/plain/v1/data/vin'),type:'获取企业 VIN 状态',httpStatus,request,response});
  }
  if(bank){
   const bankResponse=status==='成功'?response:null;

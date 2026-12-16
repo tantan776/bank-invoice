@@ -101,22 +101,31 @@ test('401 and 402 are represented as supplier interface errors',()=>{
  assert.equal(run('exceptionCallCount()'),5);
 });
 
-test('bank query records follow the bank API request and response schema',()=>{
+test('bank-facing query records hide technical columns and show business-readable detail',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- for(const label of ['HTTP 状态','响应 code','X-Request-ID','企业组数','VIN 总数'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const label of ['平台接收时间','企业组数','VIN 总数','查询结果','导出 CSV'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
+ assert.ok(elements.page.innerHTML.includes('银行业务人员'));
+ assert.ok(elements.page.innerHTML.includes('log-filters'));
+ assert.ok(!elements.page.innerHTML.includes('接入银行'));
  assert.ok(!elements.page.innerHTML.includes('耗时'));
  run("detail('bank','RQ-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['api/plain/v1/data/vin','companyName','taxNumber','vinList','X-Request-ID','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ for(const field of ['请求企业及车辆','返回发票信息','技术排查信息','X-Request-ID','HTTP 状态','响应 code','企业名称','VIN 列表','发票种类','发票状态','开票日期'])assert.ok(body.includes(field),field);
+ assert.ok(!body.includes('api/plain/v1/data/vin'));
+ assert.ok(!body.includes('Content-Type'));
  assert.ok(!body.includes('关联供应商调用'));
  assert.ok(!body.includes('供应商 lockIn'));
 });
 test('bank business result is determined by response code, not HTTP 200',()=>{
  const {run,elements}=setup();
  run("state.banklogs[0].response.code=3001;state.banklogs[0].httpStatus=200;go('banklog')");
- assert.ok(elements.page.innerHTML.includes('3001'));
+ assert.ok(!elements.page.innerHTML.includes('3001'),'business-facing table hides technical response code');
  assert.ok(elements.page.innerHTML.includes('失败'));
+ assert.equal(run("bankResult(state.banklogs[0])"),'失败');
+ run("detail('bank','RQ-001')");
+ assert.ok(elements['dialog-body'].innerHTML.includes('3001'),'technical response code remains available in details');
 });
 test('supplier call records follow supplier API fields and separate HTTP from business code',()=>{
  const {run,elements}=setup();
@@ -128,6 +137,30 @@ test('supplier call records follow supplier API fields and separate HTTP from bu
  for(const field of ['https://mhm.lemonstea.com/api/v1/data/vin','companyName','taxNumber','vinList','code','msg','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
  for(const unsupported of ['关联任务','处理信息','耗时'])assert.ok(!body.includes(unsupported),unsupported);
  assert.ok(body.includes('HTTP 状态'));
+});
+test('bank and supplier log pages share the filter layout and expose role-appropriate CSV exports',()=>{
+ const {run,elements}=setup();
+ run("go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters"'));
+ assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
+ assert.ok(elements.page.innerHTML.includes('导出当前筛选结果'));
+ assert.equal(JSON.stringify(run('bankExportRows(shown)')),JSON.stringify([
+  ['2026-12-16 10:15:00',1,2,'成功'],
+  ['2026-12-16 10:20:00',1,1,'成功']
+ ]));
+ run("go('supplierlog')");
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters"'));
+ assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
+ assert.ok(elements.page.innerHTML.includes('响应 code'));
+ assert.ok(elements.page.innerHTML.includes('响应 msg'));
+ assert.ok(elements.page.innerHTML.includes('内部运营人员'));
+ const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
+ assert.equal(rows.length,5);
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','获取企业 VIN 状态',200,1,2,200,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','获取企业 VIN 状态','4xx/5xx（具体值未模拟）',1,1,403,'身份校验失败','失败']);
+ run("filters={status:'失败'};render()");
+ assert.equal(run('shown.length'),3,'export source follows current filters, not only the current page');
+ assert.equal(JSON.parse(JSON.stringify(run('supplierExportRows(shown)'))).length,3);
 });
 test('failed API calls are counted from their respective logs, not manually managed exceptions',()=>{
  const {run,elements}=setup();

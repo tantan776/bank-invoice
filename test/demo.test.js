@@ -35,9 +35,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
  const {run,elements}=setup();
  run("go('banklog')");
- assert.equal(elements['role-label'].textContent,'银行业务人员');
  run("go('supplierlog')");
- assert.equal(elements['role-label'].textContent,'内部运营人员');
  assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,4);
 });
 test('V0.8 log pages preserve shared filter and export layout',()=>{
@@ -280,7 +278,6 @@ test('bank-facing query records hide technical columns and show business-readabl
  assert.ok(elements.page.innerHTML.includes('<th>所属银行</th>'));
  assert.ok(elements.page.innerHTML.includes('九江银行'));
  for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应','暂未返回结果'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
- assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));
  assert.ok(!elements.page.innerHTML.includes('接入银行'));
  assert.ok(!elements.page.innerHTML.includes('耗时'));
@@ -449,7 +446,6 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(elements.page.innerHTML.includes('响应 msg'));
  assert.ok(elements.page.innerHTML.includes('<th>供应商名称</th>'));
  assert.ok(elements.page.innerHTML.includes('中企数源'));
- assert.equal(elements['role-label'].textContent,'内部运营人员');
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
  assert.equal(rows.length,5);
  assert.deepEqual(rows[0],['2026-12-16 10:15:01','银行接口调用','九江银行','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);

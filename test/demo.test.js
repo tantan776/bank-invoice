@@ -146,10 +146,11 @@ test('invoice page contains five compact overview metric cards in one desktop ro
  run("go('invoice')");
  assert.equal((elements.page.innerHTML.match(/class="summary-stat"/g)||[]).length,5);
  assert.ok(elements.page.innerHTML.includes('接入银行'));
- assert.ok(elements.page.innerHTML.includes('涉及企业'));
- assert.ok(elements.page.innerHTML.includes('累计车辆'));
- assert.ok(elements.page.innerHTML.includes('银行查询 VIN 次数'));
- assert.ok(elements.page.innerHTML.includes('供应商调用次数'));
+ assert.ok(!elements.page.innerHTML.includes('涉及企业'));
+ assert.ok(!elements.page.innerHTML.includes('累计车辆'));
+ assert.ok(elements.page.innerHTML.includes('银行查询 VIN 当日次数'));
+ assert.ok(elements.page.innerHTML.includes('银行查询 VIN 累计次数'));
+ assert.ok(!elements.page.innerHTML.includes('供应商调用次数'));
  assert.ok(elements.page.innerHTML.includes('异常调用累计次数'));
  assert.equal(run('exceptionCallCount()'),6);
  assert.equal(run('requestVinCount(state.banklogs[0])+requestVinCount(state.banklogs[1])'),3);

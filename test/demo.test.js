@@ -45,12 +45,12 @@ test('V0.8 log pages preserve shared filter and export layout',()=>{
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));
- assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
+ assert.ok(!elements.page.innerHTML.includes('导出'));
  run("go('supplierlog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));
- assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
+ assert.ok(!elements.page.innerHTML.includes('导出'));
 });
 test('V0.8 uses consistent line icons and a compact desktop filter row',()=>{
  const {run,elements}=setup();
@@ -67,7 +67,7 @@ test('V0.8 uses consistent line icons and a compact desktop filter row',()=>{
  run("go('invoice')");
  assert.ok(elements.page.innerHTML.includes('class="filters "'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));
- assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
+ assert.ok(!elements.page.innerHTML.includes('导出'));
  run("go('banklog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));
@@ -157,7 +157,7 @@ test('401 and 402 are represented as supplier interface errors',()=>{
 test('bank-facing query records hide technical columns and show business-readable detail',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- for(const label of ['查询时间','涉及企业数','VIN 总数','查询结果','导出 CSV'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const label of ['查询时间','涉及企业数','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
  for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
  assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));

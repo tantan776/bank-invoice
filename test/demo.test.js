@@ -22,6 +22,7 @@ function setup(saved=null){
  return {run:s=>vm.runInContext(s,context),elements};
 }
 const queryForm=(scenario)=>"({dataset:{bank:'yes'},values:{bankId:'B1',companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000008',scenario:"+JSON.stringify(scenario)+"}})";
+const manualQueryForm=(scenario)=>"({dataset:{bank:'no'},values:{companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000008',scenario:"+JSON.stringify(scenario)+"}})";
 test('V0.8 adopts a light enterprise-console shell without changing the four business menus',()=>{
  assert.ok(html.includes('<div class="topbar">'));
  assert.ok(html.includes('<div class="top-brand">'));
@@ -159,6 +160,44 @@ test('invoice page displays supplier lockIn status',()=>{
  run("go('invoice')");
  assert.ok(elements.page.innerHTML.includes('授权/同步状态'));
  assert.ok(elements.page.innerHTML.includes('今日未授权，展示为历史数据'));
+});
+test('invoice workspace distinguishes local filtering from a manual supplier query',()=>{
+ const {run,elements}=setup();
+ run("go('invoice')");
+ assert.equal((elements.page.innerHTML.match(/class="summary-stat"/g)||[]).length,6);
+ assert.ok(elements.page.innerHTML.includes('内部发票数据工作台'));
+ assert.ok(elements.page.innerHTML.includes('筛选仅查询平台已保存的发票档案'));
+ assert.ok(elements.page.innerHTML.includes('手动发起查询'));
+ assert.ok(!elements.page.innerHTML.includes('>主动查询</button>'));
+ run("queryForm(false)");
+ assert.equal(elements['dialog-title'].textContent,'手动发起查询');
+ const body=elements['dialog-body'].innerHTML;
+ for(const field of ['企业名称','纳税人识别号','VIN 列表（支持批量','模拟供应商返回场景','确认查询并调用供应商'])assert.ok(body.includes(field),field);
+ assert.ok(body.includes('不生成银行查询记录'));
+});
+test('manual invoice query updates invoice records and supplier logs without creating a bank query record',()=>{
+ const {run,elements}=setup();
+ const bankCount=run('state.banklogs.length');
+ const supplierCount=run('state.supplierlogs.length');
+ run('submitQuery('+manualQueryForm('今日已同步更新')+')');
+ assert.equal(run('state.banklogs.length'),bankCount);
+ assert.equal(run('state.supplierlogs.length'),supplierCount+1);
+ assert.equal(run("state.supplierlogs[0].request[0].vinList[0]"),'TEST0000000000008');
+ assert.equal(run("state.supplierlogs[0].response.code"),200);
+ assert.equal(run("state.invoices.find(x=>x.vin==='TEST0000000000008').result"),'已返回发票数据');
+ assert.equal(run("supplierResult(state.supplierlogs[0])"),'成功');
+ assert.ok(elements.page.innerHTML.includes('TEST0000000000008'));
+ assert.ok(elements.page.innerHTML.includes('手动发起查询'));
+});
+test('failed manual invoice query creates only a supplier failure record',()=>{
+ const {run}=setup();
+ const bankCount=run('state.banklogs.length');
+ const invoiceCount=run('state.invoices.length');
+ run('submitQuery('+manualQueryForm('403')+')');
+ assert.equal(run('state.banklogs.length'),bankCount);
+ assert.equal(run('state.invoices.length'),invoiceCount);
+ assert.equal(run("state.supplierlogs[0].response.code"),403);
+ assert.equal(run("supplierResult(state.supplierlogs[0])"),'失败');
 });
 test('supplier success is one synchronous VIN status API call',()=>{
  const {run}=setup();

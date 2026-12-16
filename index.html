@@ -388,7 +388,7 @@ function settings(){
  const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link');
  const headers=['银行名称','appKey 绑定标识','状态','操作'];
  const rows=state.banks.map(x=>[esc(x.name),esc(x.appKeyAlias||'未配置'),enabled(x),ops(x)]);
- return heading('接入管理','维护银行名称及 appKey 绑定标识')+'<section class="panel"><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>';
+ return heading('接入管理','银行管理：维护银行名称及 appKey 绑定标识')+'<section class="panel"><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>';
 }
 function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
 function kv(obj){return '<dl class="kv">'+Object.entries(obj).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}

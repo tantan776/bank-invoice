@@ -59,7 +59,8 @@ test('supplier success is one synchronous VIN status API call',()=>{
  const {run}=setup();
  run('submitQuery('+queryForm('今日已同步更新')+')');
  assert.equal(run('state.supplierlogs[0].type'),'获取企业 VIN 状态');
- assert.equal(run('state.supplierlogs[0].code'),200);
+ assert.equal(run('state.supplierlogs[0].response.code'),200);
+ assert.equal(run("supplierResult(state.supplierlogs[0])"),'成功');
  assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日已同步更新');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回发票数据');
  assert.equal(run('state.banklogs[0].response.data[0].lockIn'),'今日已同步更新');
@@ -69,7 +70,7 @@ test('lockIn historical-data status is successful response, not enterprise-manag
  const {run}=setup();
  const errorCount=run('state.errors.length');
  run('submitQuery('+queryForm('今日未授权，展示为历史数据')+')');
- assert.equal(run('state.supplierlogs[0].status'),'成功');
+ assert.equal(run("supplierResult(state.supplierlogs[0])"),'成功');
  assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日未授权，展示为历史数据');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回历史数据');
  assert.equal(run('state.errors.length'),errorCount);

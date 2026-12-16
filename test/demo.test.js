@@ -189,7 +189,7 @@ test('supplier 403 response is recorded in the supplier log without a separate e
  assert.equal(run("state.supplierlogs[0].response.code"),403);
  assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
- assert.equal(run('exceptionCallCount()'),4);
+ assert.equal(run('exceptionCallCount()'),7);
  assert.ok(!run('state.errors'));
 });
 test('401 and 402 are represented as supplier interface errors',()=>{

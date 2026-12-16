@@ -231,6 +231,16 @@ test('bank query supports inclusive date range and lists enterprise names',()=>{
  run("state.banklogs[1].request.push({companyName:'第三家示例企业',taxNumber:'91360100MA1DEMO003',vinList:['TEST0000000000009']});filters={};render()");
  assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司、第三家示例企业'));
 });
+test('bank business detail sections are independently collapsible and initially expanded',()=>{
+ const {run,elements}=setup();
+ run("detail('bank','RQ-001')");
+ const body=elements['dialog-body'].innerHTML;
+ assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
+ assert.ok(body.includes('<details class="business-details" open><summary>返回发票信息</summary>'));
+ assert.ok(body.includes('<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary>'));
+ assert.equal((body.match(/class="business-details" open/g)||[]).length,2);
+ assert.equal((body.match(/<details/g)||[]).length,3);
+});
 test('bank detail exposes request and response JSON bodies, not standalone trace fields',()=>{
  const {run,elements}=setup();
  run("detail('bank','RQ-001')");

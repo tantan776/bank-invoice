@@ -22,17 +22,19 @@ function setup(){
  return {run:s=>vm.runInContext(s,context),elements};
 }
 const queryForm=(scenario)=>"({dataset:{bank:'yes'},values:{bankId:'B1',companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000008',scenario:"+JSON.stringify(scenario)+"}})";
-test('five menu pages render; overview is removed and invoice is the landing page',()=>{
+test('four menu pages render; standalone exception management is removed',()=>{
  const {run,elements}=setup();
  assert.ok(elements.page.innerHTML.includes('发票查询'));
- assert.ok(!elements.nav.innerHTML.includes('数据概览'));
- assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,5);
- for(const menu of ['invoice','banklog','supplierlog','errors','settings']){
+ assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,4);
+ for(const menu of ['invoice','banklog','supplierlog','settings']){
   run('go('+JSON.stringify(menu)+')');
   assert.ok(elements.page.innerHTML.length>100,menu+' should render');
  }
- run("go('overview')");
- assert.ok(elements.page.innerHTML.includes('发票查询'),'unknown old overview route falls back to invoice');
+ run("go('errors')");
+ assert.ok(elements.page.innerHTML.includes('发票查询'),'old exception route falls back to invoice');
+ assert.ok(!elements.nav.innerHTML.includes('异常管理'));
+ assert.ok(!elements.page.innerHTML.includes('标记已处理'));
+ assert.ok(!elements.page.innerHTML.includes('处理状态'));
  assert.ok(!elements.page.innerHTML.includes('企业管理'));
  run("go('settings')");
  assert.ok(elements.page.innerHTML.includes('供应商管理'));
@@ -46,7 +48,9 @@ test('invoice page contains six compact overview metric cards in one desktop row
  assert.ok(elements.page.innerHTML.includes('累计车辆'));
  assert.ok(elements.page.innerHTML.includes('银行查询 VIN 次数'));
  assert.ok(elements.page.innerHTML.includes('供应商调用次数'));
- assert.ok(elements.page.innerHTML.includes('待处理异常'));
+ assert.ok(elements.page.innerHTML.includes('异常调用次数'));
+ assert.equal(run('exceptionCallCount()'),3);
+ assert.equal(run('requestVinCount(state.banklogs[0])+requestVinCount(state.banklogs[1])'),3);
  assert.ok(html.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
 });
 test('invoice page displays supplier lockIn status',()=>{
@@ -64,16 +68,16 @@ test('supplier success is one synchronous VIN status API call',()=>{
  assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日已同步更新');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回发票数据');
  assert.equal(run('state.banklogs[0].response.data[0].lockIn'),'今日已同步更新');
- assert.equal(run('state.tasks[0].status'),'已完成');
+ assert.equal(run('exceptionCallCount()'),3);
 });
 test('lockIn historical-data status is successful response, not enterprise-management error',()=>{
  const {run}=setup();
- const errorCount=run('state.errors.length');
+ const errorCount=run('exceptionCallCount()');
  run('submitQuery('+queryForm('今日未授权，展示为历史数据')+')');
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'成功');
  assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日未授权，展示为历史数据');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回历史数据');
- assert.equal(run('state.errors.length'),errorCount);
+ assert.equal(run('exceptionCallCount()'),errorCount);
 });
 test('supplier 403 response creates a distinct interface exception',()=>{
  const {run}=setup();
@@ -82,16 +86,19 @@ test('supplier 403 response creates a distinct interface exception',()=>{
  assert.equal(run('state.supplierlogs[0].response.code'),403);
  assert.equal(run('state.supplierlogs[0].response.msg'),'身份校验失败');
  assert.equal(run('supplierHttpStatus(state.supplierlogs[0])'),'4xx/5xx（具体值未模拟）');
- assert.equal(run('state.errors[0].code'),403);
+ assert.equal(run("state.supplierlogs[0].response.code"),403);
  assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'未生成响应');
+ assert.equal(run('exceptionCallCount()'),4);
+ assert.ok(!run('state.errors'));
 });
 test('401 and 402 are represented as supplier interface errors',()=>{
  const {run}=setup();
  run('submitQuery('+queryForm('401')+')');
  run('submitQuery('+queryForm('402')+')');
- assert.ok(run("state.errors.some(e=>e.code===401&&e.message==='未开通接口权限')"));
- assert.ok(run("state.errors.some(e=>e.code===402&&e.message==='该接口访问次数已达上限')"));
+ assert.ok(run("state.supplierlogs.some(e=>e.response.code===401&&e.response.msg==='未开通接口权限')"));
+ assert.ok(run("state.supplierlogs.some(e=>e.response.code===402&&e.response.msg==='该接口访问次数已达上限')"));
+ assert.equal(run('exceptionCallCount()'),5);
 });
 
 test('bank query records follow the bank API request and response schema',()=>{
@@ -121,6 +128,21 @@ test('supplier call records follow supplier API fields and separate HTTP from bu
  for(const field of ['https://mhm.lemonstea.com/api/v1/data/vin','companyName','taxNumber','vinList','code','msg','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
  for(const unsupported of ['关联任务','处理信息','耗时'])assert.ok(!body.includes(unsupported),unsupported);
  assert.ok(body.includes('HTTP 状态'));
+});
+test('failed API calls are counted from their respective logs, not manually managed exceptions',()=>{
+ const {run,elements}=setup();
+ assert.equal(run('state.supplierlogs.filter(x=>supplierResult(x)==="失败").length'),3);
+ assert.equal(run('state.banklogs.filter(x=>bankResult(x)==="失败").length'),0);
+ assert.equal(run('exceptionCallCount()'),3);
+ run("state.banklogs[0].response.code=3001;state.banklogs[0].httpStatus=200;go('invoice')");
+ assert.equal(run('exceptionCallCount()'),4);
+ assert.ok(elements.page.innerHTML.includes('异常调用次数'));
+});
+test('non-200 gateway responses are counted as transport failures',()=>{
+ const {run}=setup();
+ run("state.banklogs[0].response=null;state.banklogs[0].httpStatus=502");
+ assert.equal(run("bankResult(state.banklogs[0])"),'传输失败');
+ assert.equal(run('exceptionCallCount()'),4);
 });
 test('HTML content escapes untrusted values',()=>{
  const {run}=setup();

@@ -94,7 +94,7 @@ test('V0.9 removes explanatory note banners while retaining page content',()=>{
  assert.ok(!elements.page.innerHTML.includes('响应 code'));
  assert.ok(!elements.page.innerHTML.includes('HTTP 状态'));
  run("go('settings')");
- assert.ok(elements.page.innerHTML.includes('供应商管理'));
+ assert.ok(!elements.page.innerHTML.includes('供应商管理'));
 });
 test('V0.9 gives all query forms a subtle framed filter container',()=>{
  assert.ok(html.includes('.filters{padding:12px 14px;background:#f7f9fc;border:1px solid #e5eaf2;border-radius:10px;'));
@@ -137,14 +137,16 @@ test('four menu pages render; standalone exception management is removed',()=>{
  assert.ok(!elements.page.innerHTML.includes('处理状态'));
  assert.ok(!elements.page.innerHTML.includes('企业管理'));
  run("go('settings')");
- assert.ok(elements.page.innerHTML.includes('供应商管理'));
+ assert.ok(!elements.page.innerHTML.includes('供应商管理'));
 });
-test('access management removes the long credential explanation while retaining both configuration tabs',()=>{
+test('access management removes supplier management and keeps only bank configuration',()=>{
  const {run,elements}=setup();
  run("go('settings')");
  const page=elements.page.innerHTML;
  assert.ok(page.includes('银行管理'));
- assert.ok(page.includes('供应商管理'));
+ assert.ok(!page.includes('供应商管理'));
+ assert.ok(!page.includes('供应商接口地址'));
+ assert.ok(!page.includes('鉴权方式'));
  assert.ok(!page.includes('正式环境由服务端校验银行请求'));
  assert.ok(!page.includes('两套凭证不得混用'));
  assert.ok(!page.includes('Secret 仅保存在服务端安全配置中'));

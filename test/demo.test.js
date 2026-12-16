@@ -58,7 +58,7 @@ test('invoice page displays supplier lockIn status',()=>{
 test('supplier success is one synchronous VIN status API call',()=>{
  const {run}=setup();
  run('submitQuery('+queryForm('今日已同步更新')+')');
- assert.equal(run('state.supplierlogs[0].type'),'获取企业VIN状态');
+ assert.equal(run('state.supplierlogs[0].type'),'获取企业 VIN 状态');
  assert.equal(run('state.supplierlogs[0].code'),200);
  assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日已同步更新');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回发票数据');
@@ -77,11 +77,12 @@ test('lockIn historical-data status is successful response, not enterprise-manag
 test('supplier 403 response creates a distinct interface exception',()=>{
  const {run}=setup();
  run('submitQuery('+queryForm('403')+')');
- assert.equal(run('state.supplierlogs[0].http'),403);
- assert.equal(run('state.supplierlogs[0].code'),403);
+ assert.equal(run('state.supplierlogs[0].httpStatus'),null);
+ assert.equal(run('state.supplierlogs[0].response.code'),403);
  assert.equal(run('state.supplierlogs[0].response.msg'),'身份校验失败');
  assert.equal(run('state.errors[0].code'),403);
- assert.equal(run('state.banklogs[0].response.supplierError.code'),403);
+ assert.equal(run('state.banklogs[0].response'),null);
+ assert.equal(run("bankResult(state.banklogs[0])"),'未生成响应');
 });
 test('401 and 402 are represented as supplier interface errors',()=>{
  const {run}=setup();
@@ -89,6 +90,35 @@ test('401 and 402 are represented as supplier interface errors',()=>{
  run('submitQuery('+queryForm('402')+')');
  assert.ok(run("state.errors.some(e=>e.code===401&&e.message==='未开通接口权限')"));
  assert.ok(run("state.errors.some(e=>e.code===402&&e.message==='该接口访问次数已达上限')"));
+});
+
+test('bank query records follow the bank API request and response schema',()=>{
+ const {run,elements}=setup();
+ run("go('banklog')");
+ for(const label of ['HTTP 状态','响应 code','X-Request-ID','企业组数','VIN 总数'])assert.ok(elements.page.innerHTML.includes(label),label);
+ assert.ok(!elements.page.innerHTML.includes('耗时'));
+ run("detail('bank','RQ-001')");
+ const body=elements['dialog-body'].innerHTML;
+ for(const field of ['api/plain/v1/data/vin','companyName','taxNumber','vinList','X-Request-ID','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ assert.ok(!body.includes('关联供应商调用'));
+ assert.ok(!body.includes('供应商 lockIn'));
+});
+test('bank business result is determined by response code, not HTTP 200',()=>{
+ const {run,elements}=setup();
+ run("state.banklogs[0].response.code=3001;state.banklogs[0].httpStatus=200;go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('3001'));
+ assert.ok(elements.page.innerHTML.includes('失败'));
+});
+test('supplier call records follow supplier API fields and separate HTTP from business code',()=>{
+ const {run,elements}=setup();
+ run("go('supplierlog')");
+ for(const label of ['HTTP 状态','响应 code','响应 msg','企业组数','VIN 总数'])assert.ok(elements.page.innerHTML.includes(label),label);
+ assert.ok(!elements.page.innerHTML.includes('耗时'));
+ run("detail('supplier','SL-001')");
+ const body=elements['dialog-body'].innerHTML;
+ for(const field of ['https://mhm.lemonstea.com/api/v1/data/vin','companyName','taxNumber','vinList','code','msg','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ for(const unsupported of ['关联任务','处理信息','耗时'])assert.ok(!body.includes(unsupported),unsupported);
+ assert.ok(body.includes('HTTP 状态'));
 });
 test('HTML content escapes untrusted values',()=>{
  const {run}=setup();

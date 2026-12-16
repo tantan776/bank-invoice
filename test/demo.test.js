@@ -22,14 +22,31 @@ function setup(){
  return {run:s=>vm.runInContext(s,context),elements};
 }
 const queryForm=(scenario)=>"({dataset:{bank:'yes'},values:{bankId:'B1',companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000008',scenario:"+JSON.stringify(scenario)+"}})";
-test('six menu pages render and enterprise management is removed',()=>{
+test('five menu pages render; overview is removed and invoice is the landing page',()=>{
  const {run,elements}=setup();
- for(const menu of ['overview','invoice','banklog','supplierlog','errors','settings']){
+ assert.ok(elements.page.innerHTML.includes('发票查询'));
+ assert.ok(!elements.nav.innerHTML.includes('数据概览'));
+ assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,5);
+ for(const menu of ['invoice','banklog','supplierlog','errors','settings']){
   run('go('+JSON.stringify(menu)+')');
   assert.ok(elements.page.innerHTML.length>100,menu+' should render');
  }
+ run("go('overview')");
+ assert.ok(elements.page.innerHTML.includes('发票查询'),'unknown old overview route falls back to invoice');
  assert.ok(!elements.page.innerHTML.includes('企业管理'));
  assert.ok(elements.page.innerHTML.includes('供应商管理'));
+});
+test('invoice page contains six compact overview metric cards in one desktop row',()=>{
+ const {run,elements}=setup();
+ run("go('invoice')");
+ assert.equal((elements.page.innerHTML.match(/class="summary-stat"/g)||[]).length,6);
+ assert.ok(elements.page.innerHTML.includes('接入银行'));
+ assert.ok(elements.page.innerHTML.includes('涉及企业'));
+ assert.ok(elements.page.innerHTML.includes('累计车辆'));
+ assert.ok(elements.page.innerHTML.includes('银行查询 VIN 次数'));
+ assert.ok(elements.page.innerHTML.includes('供应商调用次数'));
+ assert.ok(elements.page.innerHTML.includes('待处理异常'));
+ assert.ok(html.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
 });
 test('invoice page displays supplier lockIn status',()=>{
  const {run,elements}=setup();

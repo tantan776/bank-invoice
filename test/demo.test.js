@@ -193,11 +193,42 @@ test('failed manual invoice query creates only a supplier failure record',()=>{
  const {run}=setup();
  const bankCount=run('state.banklogs.length');
  const invoiceCount=run('state.invoices.length');
- run('submitQuery('+manualQueryForm('403')+')');
+ run('submitQuery('+manualQueryForm('2001')+')');
  assert.equal(run('state.banklogs.length'),bankCount);
  assert.equal(run('state.invoices.length'),invoiceCount);
- assert.equal(run("state.supplierlogs[0].response.code"),403);
+ assert.equal(run("state.supplierlogs[0].response.code"),2001);
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'失败');
+});
+test('successful manual query with an empty invoice list leaves the archive unchanged and shows a no-data prompt',()=>{
+ const {run,elements}=setup();
+ const invoiceCount=run('state.invoices.length');
+ const supplierCount=run('state.supplierlogs.length');
+ run('submitQuery('+manualQueryForm('empty')+')');
+ assert.equal(run('state.invoices.length'),invoiceCount);
+ assert.equal(run('state.supplierlogs.length'),supplierCount+1);
+ assert.equal(run('state.supplierlogs[0].response.code'),200);
+ assert.equal(run('state.supplierlogs[0].response.data[0].list.length'),0);
+ assert.equal(run('supplierResult(state.supplierlogs[0])'),'成功');
+ assert.equal(elements.toast.textContent,'查询成功，暂无发票明细');
+});
+test('failed manual query shows the supplier msg and preserves an existing invoice record',()=>{
+ const {run,elements}=setup();
+ const before=JSON.parse(run("JSON.stringify(state.invoices.find(x=>x.vin==='TEST0000000000001'))"));
+ const form="({dataset:{bank:'no'},values:{companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000001',scenario:'2001'}})";
+ run('submitQuery('+form+')');
+ const after=JSON.parse(run("JSON.stringify(state.invoices.find(x=>x.vin==='TEST0000000000001'))"));
+ assert.deepEqual(after,before);
+ assert.equal(run('state.supplierlogs[0].response.code'),2001);
+ assert.equal(run('state.supplierlogs[0].httpStatus'),200);
+ assert.equal(elements.toast.textContent,'查询失败：身份校验失败');
+});
+test('invoice archive result filter contains only successful archive states, not API failures',()=>{
+ const {run,elements}=setup();
+ run("go('invoice')");
+ assert.ok(elements.page.innerHTML.includes('最近获取结果'));
+ assert.ok(elements.page.innerHTML.includes('value="已返回发票数据"'));
+ assert.ok(elements.page.innerHTML.includes('value="已返回历史数据"'));
+ assert.ok(!elements.page.innerHTML.includes('value="接口调用失败"'));
 });
 test('supplier success is one synchronous VIN status API call',()=>{
  const {run}=setup();
@@ -219,25 +250,25 @@ test('lockIn historical-data status is successful response, not enterprise-manag
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回历史数据');
  assert.equal(run('exceptionCallCount()'),errorCount);
 });
-test('supplier 403 response is recorded in the supplier log without a separate exception record',()=>{
+test('supplier 2001 response is recorded in the supplier log without a separate exception record',()=>{
  const {run}=setup();
- run('submitQuery('+queryForm('403')+')');
- assert.equal(run('state.supplierlogs[0].httpStatus'),null);
+ run('submitQuery('+queryForm('2001')+')');
+ assert.equal(run('state.supplierlogs[0].httpStatus'),200);
  assert.equal(run('state.supplierlogs[0].response.code'),403);
  assert.equal(run('state.supplierlogs[0].response.msg'),'身份校验失败');
  assert.equal(run('supplierResult(state.supplierlogs[0])'),'失败');
- assert.equal(run("state.supplierlogs[0].response.code"),403);
+ assert.equal(run("state.supplierlogs[0].response.code"),2001);
  assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
  assert.equal(run('exceptionCallCount()'),8);
  assert.ok(!run('state.errors'));
 });
-test('401 and 402 are represented as supplier interface errors',()=>{
+test('2002 and 2003 are represented as supplier interface errors',()=>{
  const {run}=setup();
- run('submitQuery('+queryForm('401')+')');
- run('submitQuery('+queryForm('402')+')');
- assert.ok(run("state.supplierlogs.some(e=>e.response.code===401&&e.response.msg==='未开通接口权限')"));
- assert.ok(run("state.supplierlogs.some(e=>e.response.code===402&&e.response.msg==='该接口访问次数已达上限')"));
+ run('submitQuery('+queryForm('2002')+')');
+ run('submitQuery('+queryForm('2003')+')');
+ assert.ok(run("state.supplierlogs.some(e=>e.response.code===2002&&e.response.msg==='未开通接口权限')"));
+ assert.ok(run("state.supplierlogs.some(e=>e.response.code===2003&&e.response.msg==='该接口访问次数已达上限')"));
  assert.equal(run('exceptionCallCount()'),10);
 });
 
@@ -352,7 +383,7 @@ test('supplier call records use bank-style filters, a date range, and supplier-s
  assert.equal(run('shown.length'),4,'date range includes start/end dates and excludes later calls');
  run("filters={status:'失败'};render()");
  assert.equal(run('shown.length'),3);
- run("filters={code:'403'};render()");
+ run("filters={code:'2001'};render()");
  assert.equal(run('shown.length'),5,'removed response-code filter does not affect the result set');
 });
 test('supplier call result has only success or failure and respects HTTP plus supplier business code',()=>{
@@ -360,7 +391,7 @@ test('supplier call result has only success or failure and respects HTTP plus su
  run("go('supplierlog')");
  run("state.supplierlogs[0].httpStatus=502;state.supplierlogs[0].response={code:200,msg:'操作成功'};render()");
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'失败','non-200 HTTP response is failure even if body code is 200');
- run("state.supplierlogs[0].httpStatus=200;state.supplierlogs[0].response={code:403,msg:'身份校验失败'};render()");
+ run("state.supplierlogs[0].httpStatus=200;state.supplierlogs[0].response={code:2001,msg:'身份校验失败'};render()");
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'失败','non-200 supplier business code is failure');
  run("state.supplierlogs[0].httpStatus=200;state.supplierlogs[0].response={code:200,msg:'操作成功'};render()");
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'成功');
@@ -390,7 +421,7 @@ test('supplier detail follows bank modal layout but renders supplier API request
  for(const unsupported of ['X-Request-ID','银行名称','银行查询时间','关联任务','耗时'])assert.ok(!body.includes(unsupported),unsupported);
  run("detail('supplier','SL-003')");
  const failed=elements['dialog-body'].innerHTML;
- assert.ok(failed.includes('403'));
+ assert.ok(failed.includes('2001'));
  assert.ok(failed.includes('身份校验失败'));
  assert.ok(failed.includes('本次响应未包含企业 VIN 发票明细。'));
 });

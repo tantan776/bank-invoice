@@ -45,12 +45,12 @@ test('V0.8 log pages preserve shared filter and export layout',()=>{
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));
- assert.ok(!elements.page.innerHTML.includes('导出'));
+ assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
  run("go('supplierlog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));
- assert.ok(!elements.page.innerHTML.includes('导出'));
+ assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
 });
 test('V0.8 uses consistent line icons and a compact desktop filter row',()=>{
  const {run,elements}=setup();
@@ -67,7 +67,7 @@ test('V0.8 uses consistent line icons and a compact desktop filter row',()=>{
  run("go('invoice')");
  assert.ok(elements.page.innerHTML.includes('class="filters "'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));
- assert.ok(!elements.page.innerHTML.includes('导出'));
+ assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
  run("go('banklog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));

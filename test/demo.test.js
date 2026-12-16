@@ -75,6 +75,27 @@ test('V0.8 uses consistent line icons and a compact desktop filter row',()=>{
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
  assert.ok(elements.page.innerHTML.includes('>导出</button>'));
 });
+test('V0.9 removes explanatory note banners while retaining page content',()=>{
+ const {run,elements}=setup();
+ const removed=[
+  '授权状态直接读取供应商响应字段 lockIn',
+  '银行侧查询视图：重点展示查询时间',
+  '内部运维视图：保留 HTTP 状态',
+  '企业授权由企业自行在供应商侧完成'
+ ];
+ for(const page of ['invoice','banklog','supplierlog','settings']){
+  run('go('+JSON.stringify(page)+')');
+  for(const phrase of removed)assert.ok(!elements.page.innerHTML.includes(phrase),page+' should not show '+phrase);
+ }
+ run("go('invoice')");
+ assert.ok(elements.page.innerHTML.includes('授权/同步状态'));
+ run("go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('查询时间'));
+ run("go('supplierlog')");
+ assert.ok(elements.page.innerHTML.includes('响应 code'));
+ run("go('settings')");
+ assert.ok(elements.page.innerHTML.includes('供应商管理'));
+});
 test('four menu pages render; standalone exception management is removed',()=>{
  const {run,elements}=setup();
  assert.ok(elements.page.innerHTML.includes('发票查询'));

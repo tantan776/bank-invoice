@@ -337,9 +337,11 @@ test('supplier detail follows bank modal layout but renders supplier API request
  assert.ok(body.includes('<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary>'));
  assert.ok(body.includes('请求 Body（JSON 数组）'));
  assert.ok(body.includes('响应 Body（JSON）'));
- assert.ok(body.includes('appKey、timestamp、nonce、sign'));
- assert.ok(body.includes('HMAC-SHA256'));
- assert.ok(body.includes('secret 不在原型中展示'));
+ assert.ok(!body.includes('鉴权说明'));
+ assert.ok(!body.includes('接口错误码'));
+ assert.ok(!body.includes('appKey、timestamp、nonce、sign'));
+ assert.ok(!body.includes('HMAC-SHA256'));
+ assert.ok(!body.includes('secret 不在原型中展示'));
  assert.equal((body.match(/class="business-details" open/g)||[]).length,2);
  assert.equal((body.match(/<details/g)||[]).length,3);
  for(const unsupported of ['X-Request-ID','银行名称','银行查询时间','关联任务','耗时'])assert.ok(!body.includes(unsupported),unsupported);

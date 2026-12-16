@@ -299,7 +299,9 @@ test('bank business result is determined by response code, not HTTP 200',()=>{
 test('supplier call records use bank-style filters, a date range, and supplier-specific columns',()=>{
  const {run,elements}=setup();
  run("go('supplierlog')");
- for(const label of ['平台调用时间','供应商名称','接口名称','HTTP 状态','企业组数','VIN 总数','响应 code','响应 msg','调用结果'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const label of ['平台调用时间','供应商名称','接口名称','企业组数','VIN 总数','响应 msg','调用结果'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const hidden of ['HTTP 状态','响应 code'])assert.ok(!elements.page.innerHTML.includes(hidden),hidden);
+ assert.ok(!elements.page.innerHTML.includes('name="code"'));
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
  assert.ok(elements.page.innerHTML.includes('开始日期'));
  assert.ok(elements.page.innerHTML.includes('结束日期'));
@@ -311,7 +313,7 @@ test('supplier call records use bank-style filters, a date range, and supplier-s
  run("filters={status:'失败'};render()");
  assert.equal(run('shown.length'),3);
  run("filters={code:'403'};render()");
- assert.equal(run('shown.length'),1);
+ assert.equal(run('shown.length'),5,'removed response-code filter does not affect the result set');
 });
 test('supplier call result has only success or failure and respects HTTP plus supplier business code',()=>{
  const {run,elements}=setup();
@@ -331,7 +333,8 @@ test('supplier detail follows bank modal layout but renders supplier API request
  const {run,elements}=setup();
  run("detail('supplier','SL-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['供应商名称','接口名称','请求方式','接口地址','Content-Type','字符编码','HTTP 状态','响应 code','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ for(const field of ['供应商名称','接口名称','请求方式','接口地址','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ for(const hidden of ['Content-Type','字符编码','鉴权方式','HTTP 状态','响应 code'])assert.ok(!body.includes(hidden),hidden);
  assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
  assert.ok(body.includes('<details class="business-details" open><summary>供应商返回数据</summary>'));
  assert.ok(body.includes('<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary>'));
@@ -367,15 +370,16 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  run("go('supplierlog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
- assert.ok(elements.page.innerHTML.includes('响应 code'));
+ assert.ok(!elements.page.innerHTML.includes('响应 code'));
+ assert.ok(!elements.page.innerHTML.includes('HTTP 状态'));
  assert.ok(elements.page.innerHTML.includes('响应 msg'));
  assert.ok(elements.page.innerHTML.includes('<th>供应商名称</th>'));
  assert.ok(elements.page.innerHTML.includes('中企数源'));
  assert.equal(elements['role-label'].textContent,'内部运营人员');
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
  assert.equal(rows.length,5);
- assert.deepEqual(rows[0],['2026-12-16 10:15:01','中企数源','获取企业 VIN 状态',200,1,2,200,'操作成功','成功']);
- assert.deepEqual(rows[2],['2026-12-16 09:40:00','中企数源','获取企业 VIN 状态','—',1,1,403,'身份校验失败','失败']);
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','中企数源','获取企业 VIN 状态',1,2,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','中企数源','获取企业 VIN 状态',1,1,'身份校验失败','失败']);
  run("filters={status:'失败'};render()");
  assert.equal(run('shown.length'),3,'export source follows current filters, not only the current page');
  assert.equal(JSON.parse(JSON.stringify(run('supplierExportRows(shown)'))).length,3);

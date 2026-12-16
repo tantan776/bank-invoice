@@ -230,18 +230,18 @@ function seed(){
  return {
   invoices,
   banks:[{id:'B1',name:'九江银行',version:'V1.0',appKeyAlias:'九江银行专属凭证（演示）',credentialStatus:'演示占位（未接真实鉴权）',enabled:true}],
-  suppliers:[{id:'S1',name:'中企数源',baseUrl:'https://mhm.lemonstea.com',endpoint:'/api/plain/v1/data/vin',authMethod:'HMAC-SHA256',enabled:true}],
+  suppliers:[{id:'S1',name:'中企数源',baseUrl:'https://mhm.lemonstea.com',endpoint:'/api/v1/data/vin',authMethod:'HMAC-SHA256',credentialAlias:'中企数源专属凭证（演示）',credentialStatus:'演示占位（未接真实鉴权）',enabled:true}],
   banklogs:[
    {id:'RQ-001',bank:'九江银行',time:'2026-12-16 10:15:00',request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],httpStatus:200,xRequestId:null,response:JSON.parse(JSON.stringify(responseA))}, 
    {id:'RQ-002',bank:'九江银行',time:'2026-12-16 10:20:00',request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],httpStatus:200,xRequestId:null,response:JSON.parse(JSON.stringify(responseB))},
    ...bankFailureExamples()
   ],
   supplierlogs:[
-   {id:'SL-001',time:'2026-12-16 10:15:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:JSON.parse(JSON.stringify(responseA))},
-   {id:'SL-002',time:'2026-12-16 10:20:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:JSON.parse(JSON.stringify(responseB))},
-   {id:'SL-003',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:40:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[0].vin]}],response:{code:2001,msg:'身份校验失败'}},
-   {id:'SL-004',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:45:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[1].vin]}],response:{code:2002,msg:'未开通接口权限'}},
-   {id:'SL-005',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:50:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:{code:2003,msg:'该接口访问次数已达上限'}}
+   {id:'SL-001',time:'2026-12-16 10:15:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:JSON.parse(JSON.stringify(responseA))},
+   {id:'SL-002',time:'2026-12-16 10:20:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:JSON.parse(JSON.stringify(responseB))},
+   {id:'SL-003',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:40:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[0].vin]}],response:{code:2001,msg:'身份校验失败'}},
+   {id:'SL-004',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:45:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[1].vin]}],response:{code:2002,msg:'未开通接口权限'}},
+   {id:'SL-005',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:50:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:{code:2003,msg:'该接口访问次数已达上限'}}
   ]
  };
 }
@@ -256,10 +256,10 @@ state.banklogs.forEach(log=>{
 });
 state.supplierlogs.forEach(inferSupplierSource);
 
-const supplierEndpoint='/api/plain/v1/data/vin';
-state.suppliers.forEach(x=>{if(x.endpoint==='/api/v1/data/vin')x.endpoint=supplierEndpoint});
+const supplierEndpoint='/api/v1/data/vin';
+state.suppliers.forEach(x=>{if(x.endpoint==='/api/plain/v1/data/vin')x.endpoint=supplierEndpoint});
 state.supplierlogs.forEach(x=>{
- if(typeof x.endpoint==='string')x.endpoint=x.endpoint.replace('/api/v1/data/vin',supplierEndpoint);
+ if(typeof x.endpoint==='string')x.endpoint=x.endpoint.replace('/api/plain/v1/data/vin',supplierEndpoint);
  const oldCode=Number(x.response?.code);
  const mapped={403:[2001,'身份校验失败'],401:[2002,'未开通接口权限'],402:[2003,'该接口访问次数已达上限']}[oldCode];
  if(mapped){x.response.code=mapped[0];x.response.msg=mapped[1];if(x.httpStatus==null)x.httpStatus=200}
@@ -391,10 +391,10 @@ function settings(){
   headers=['银行名称','appKey 绑定标识','接口版本','凭证状态','状态','操作'];
   rows=state.banks.map(x=>[esc(x.name),esc(x.appKeyAlias||'未配置'),esc(x.version||'V1.0'),esc(x.credentialStatus||'演示占位（未接真实鉴权）'),enabled(x),ops(x)]);
  }else{
-  headers=['供应商名称','接口地址','鉴权方式','状态','操作'];
-  rows=state.suppliers.map(x=>[esc(x.name),esc(x.baseUrl+x.endpoint),esc(x.authMethod),enabled(x),ops(x)]);
+  headers=['供应商名称','接口地址','鉴权方式','凭证状态','状态','操作'];
+  rows=state.suppliers.map(x=>[esc(x.name),esc(x.baseUrl+x.endpoint),esc(x.authMethod),esc(x.credentialStatus||'演示占位（未接真实鉴权）'),enabled(x),ops(x)]);
  }
- return heading('接入管理','维护银行 appKey 与银行身份的映射关系，以及供应商接口配置')+'<section class="panel"><div class="tabs">'+[['banks','银行管理'],['suppliers','供应商管理']].map(([k,n])=>'<button data-action="tab" data-id="'+k+'" class="'+(tab===k?'selected':'')+'">'+n+'</button>').join('')+'</div><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'<div class="note" style="margin-top:14px">正式环境由服务端校验 appKey、timestamp、nonce、sign，并通过 appKey 映射到银行记录。Secret 仅保存在服务端安全配置中，不在浏览器展示或存储。本原型仅演示配置关系，不执行真实鉴权。</div></section>';
+ return heading('接入管理','维护银行 appKey 与银行身份的映射关系，以及供应商接口配置')+'<section class="panel"><div class="tabs">'+[['banks','银行管理'],['suppliers','供应商管理']].map(([k,n])=>'<button data-action="tab" data-id="'+k+'" class="'+(tab===k?'selected':'')+'">'+n+'</button>').join('')+'</div><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'<div class="note" style="margin-top:14px">正式环境由服务端校验银行请求的 appKey、timestamp、nonce、sign，并通过 appKey 映射到银行记录；平台调用供应商时使用另一套独立 appKey/Secret。两套凭证不得混用，Secret 仅保存在服务端安全配置中，不在浏览器展示或存储。本原型仅演示配置关系，不执行真实鉴权。</div></section>';
 }
 function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
 function kv(obj){return '<dl class="kv">'+Object.entries(obj).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
@@ -428,7 +428,7 @@ function detail(type,key){
   modal('银行查询详情',kv({'查询时间':x.time,'企业名称':bankCompanySummary(x),'VIN 总数':requestVinCount(x),'查询结果':bankDisplayResult(x),'响应 code':response?.code??'—','处理提示信息':response?.msg??'暂未取得平台响应'})+requestSection+responseSection+tech+'<div class="note">如需平台协助排查，可将请求与响应报文提供给平台运维。</div>');
  }else if(type==='supplier'){
   const config=state.suppliers.find(s=>s.name===x.supplier)||{};
-  const endpoint=x.endpoint||(config.baseUrl||'https://mhm.lemonstea.com')+(config.endpoint||'/api/plain/v1/data/vin');
+  const endpoint=x.endpoint||(config.baseUrl||'https://mhm.lemonstea.com')+(config.endpoint||'/api/v1/data/vin');
   const response=x.response&&typeof x.response==='object'?x.response:null;
   const requestRows=requestGroups(x).map(group=>[esc(group.companyName),esc(group.taxNumber),Array.isArray(group.vinList)?group.vinList.length:0,esc((group.vinList||[]).join('、'))]);
   const requestSection='<details class="business-details" open><summary>请求企业及车辆</summary>'+table(['企业名称','税号','VIN 数量','VIN 列表'],requestRows)+'</details>';
@@ -523,7 +523,7 @@ function submitQuery(form){
   }
  }
  if(supplier){
-  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/plain/v1/data/vin'),type:'获取企业 VIN 状态',sourceType:bank?'bank_api':'internal_manual',sourceBankId:bank?bank.id:null,sourceBankName:bank?bank.name:null,sourceCredentialId:bank?bank.id:null,sourceOperator:bank?null:'内部运营人员',httpStatus,request,response});
+  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/v1/data/vin'),type:'获取企业 VIN 状态',sourceType:bank?'bank_api':'internal_manual',sourceBankId:bank?bank.id:null,sourceBankName:bank?bank.name:null,sourceCredentialId:bank?bank.id:null,sourceOperator:bank?null:'内部运营人员',httpStatus,request,response});
  }
  if(bank){
   const bankResponse=status==='成功'?response:null;
@@ -545,8 +545,8 @@ function configForm(key){
   extra=field('appKeyAlias','appKey 绑定标识（展示别名）',x.appKeyAlias||'','例如：九江银行专属凭证')+field('version','接口版本',x.version||'V1.0');
   note='正式环境按银行分配独立 appKey，并在服务端将 appKey 映射到本银行记录；Secret 仅由服务端安全保存。本页面只保存展示别名，不录入真实 appKey 或 Secret。';
  }else{
-  extra=field('baseUrl','服务域名',x.baseUrl||'https://mhm.lemonstea.com')+field('endpoint','接口路径',x.endpoint||'/api/plain/v1/data/vin')+'<label>签名方式<select name="authMethod"><option '+((x.authMethod||'HMAC-SHA256')==='HMAC-SHA256'?'selected':'')+'>HMAC-SHA256</option></select></label>';
-  note='鉴权字段由正式后端安全保管，不在此页面填写 Secret。';
+  extra=field('credentialAlias','供应商凭证绑定标识（展示别名）',x.credentialAlias||'供应商专属凭证（演示）')+field('baseUrl','服务域名',x.baseUrl||'https://mhm.lemonstea.com')+field('endpoint','接口路径',x.endpoint||'/api/v1/data/vin')+'<label>签名方式<select name="authMethod"><option '+((x.authMethod||'HMAC-SHA256')==='HMAC-SHA256'?'selected':'')+'>HMAC-SHA256</option></select></label>';
+  note='供应商 appKey/Secret 与银行 appKey/Secret 独立配置；凭证只由服务端安全保存，本页面仅展示绑定别名，不录入或回显 Secret。';
  }
  modal(key?'编辑配置':'新增配置','<form id="config-form" data-id="'+esc(key)+'"><div class="fields">'+field('name','名称',x.name)+extra+'</div><div class="note">'+note+'</div><button type="submit" class="btn primary">保存配置</button></form>');
 }
@@ -562,6 +562,7 @@ function saveConfig(form){
  }else{
   if(!/^https:\/\/[^/]+$/i.test(f.baseUrl)||!f.endpoint.startsWith('/')){notify('请填写 HTTPS 服务域名及以 / 开头的接口路径');return}
   f.authMethod='HMAC-SHA256';
+  f.credentialStatus='演示占位（未接真实鉴权）';
  }
  if(old)Object.assign(old,f);
  else state[tab].push({...f,id:id(tab==='banks'?'B':'S'),enabled:true});

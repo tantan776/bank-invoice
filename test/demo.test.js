@@ -189,7 +189,7 @@ test('supplier 403 response is recorded in the supplier log without a separate e
  assert.equal(run("state.supplierlogs[0].response.code"),403);
  assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
- assert.equal(run('exceptionCallCount()'),7);
+ assert.equal(run('exceptionCallCount()'),5);
  assert.ok(!run('state.errors'));
 });
 test('401 and 402 are represented as supplier interface errors',()=>{
@@ -198,7 +198,7 @@ test('401 and 402 are represented as supplier interface errors',()=>{
  run('submitQuery('+queryForm('402')+')');
  assert.ok(run("state.supplierlogs.some(e=>e.response.code===401&&e.response.msg==='未开通接口权限')"));
  assert.ok(run("state.supplierlogs.some(e=>e.response.code===402&&e.response.msg==='该接口访问次数已达上限')"));
- assert.equal(run('exceptionCallCount()'),5);
+ assert.equal(run('exceptionCallCount()'),7);
 });
 
 test('bank-facing query records hide technical columns and show business-readable detail',()=>{

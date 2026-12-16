@@ -42,8 +42,8 @@ function seed(){
    {id:'RQ-002',bank:'九江银行',time:'2026-12-16 10:20:00',request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],httpStatus:200,xRequestId:null,response:responseB}
   ],
   supplierlogs:[
-   {id:'SL-001',time:'2026-12-16 10:15:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:responseA},
-   {id:'SL-002',time:'2026-12-16 10:20:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:responseB}
+   {id:'SL-001',time:'2026-12-16 10:15:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:responseA},
+   {id:'SL-002',time:'2026-12-16 10:20:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:responseB}
   ],
   errors:[
    {id:'E1',kind:'供应商身份校验失败',code:403,http:403,time:'2026-12-16 09:40:00',company:companyA.name,tax:companyA.tax,status:'待处理',message:'身份校验失败',suggestion:'核对 appKey、timestamp、nonce、sign 及双方约定的 secret。'},
@@ -109,7 +109,7 @@ function banklog(){
 }
 function supplierlog(){
  const rows=pagination(state.supplierlogs.filter(x=>eq(supplierResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&match(String(x.response?.code??''),'code')&&match(x.time,'time')));
- return heading('供应商调用记录','查看平台向供应商发起的 VIN 状态查询请求及供应商原始响应')+'<div class="note">供应商接口：POST https://mhm.lemonstea.com/api/v1/data/vin。请求字段为 companyName、taxNumber、vinList。成功响应 code=200；响应体包含 code、msg、data。供应商文档列出的错误码为 403（身份校验失败）、401（未开通接口权限）、402（接口访问次数已达上限）。</div><section class="panel">'+filterForm(select('status','业务结果',['成功','失败','未取得响应'])+input('vin','VIN')+input('company','企业名称 / 税号')+input('code','响应 code')+input('time','平台调用日期','YYYY-MM-DD'))+table(['平台调用时间','接口名称','企业组数','VIN 总数','响应 code','响应 msg','业务结果','操作'],rows.map(x=>[esc(x.time),esc(x.type||'获取企业 VIN 状态'),requestGroupCount(x),requestVinCount(x),esc(x.response?.code??'—'),esc(x.response?.msg??'—'),badge(supplierResult(x)),btn('详情','supplier-detail',x.id,'link')]))+footer()+'</section>';
+ return heading('供应商调用记录','查看平台向供应商发起的 VIN 状态查询请求及供应商原始响应')+'<div class="note">供应商接口：POST https://mhm.lemonstea.com/api/v1/data/vin。请求字段为 companyName、taxNumber、vinList。成功响应 HTTP 200 且响应体 code=200；错误响应为 HTTP 4xx/5xx，响应体字段为 code、msg。供应商文档列出的错误码为 403（身份校验失败）、401（未开通接口权限）、402（接口访问次数已达上限）。平台调用时间为日志元数据；企业组数、VIN 总数由请求 Body 统计。</div><section class="panel">'+filterForm(select('status','业务结果',['成功','失败','未取得响应'])+input('vin','VIN')+input('company','企业名称 / 税号')+input('code','响应 code')+input('time','平台调用日期','YYYY-MM-DD'))+table(['平台调用时间','接口名称','HTTP 状态','企业组数','VIN 总数','响应 code','响应 msg','业务结果','操作'],rows.map(x=>[esc(x.time),esc(x.type||'获取企业 VIN 状态'),esc(x.httpStatus??'未模拟'),requestGroupCount(x),requestVinCount(x),esc(x.response?.code??'—'),esc(x.response?.msg??'—'),badge(supplierResult(x)),btn('详情','supplier-detail',x.id,'link')]))+footer()+'</section>';
 }
 function errors(){const rows=pagination(state.errors.filter(x=>eq(x.status,'status')&&match(x.kind,'kind')&&match(x.company+' '+x.tax,'company')&&match(String(x.code),'code')));
 return heading('异常管理','集中查看供应商接口鉴权、权限及调用次数错误')+'<section class="panel">'+filterForm(input('kind','异常类型')+input('company','企业 / 税号')+input('code','错误码')+select('status','处理状态',['待处理','已处理']))+table(['发生时间','异常类型','错误码','企业名称','错误描述','处理状态','操作'],rows.map(x=>[esc(x.time),esc(x.kind),esc(x.code),esc(x.company),esc(x.message),badge(x.status),btn('详情','error-detail',x.id,'link')]))+footer()+'</section>'}
@@ -131,7 +131,7 @@ function detail(type,key){
   modal('银行查询记录详情',kv({'平台接收时间':x.time,'接入银行':x.bank,'请求方式':'POST','接口路径':'api/plain/v1/data/vin','Content-Type':'application/json','字符编码':'UTF-8','HTTP 状态':x.httpStatus??x.http??'演示数据未提供','响应头 X-Request-ID':responseId,'响应 code':response?.code??'—','业务结果':bankResult(x)})+'<h3>请求 Body（JSON 数组）</h3>'+json(requestGroups(x))+'<h3>响应 Body</h3>'+(response?json(response):'<div class="note">当前演示记录未生成银行响应报文。银行接口文档没有规定“供应商调用失败”到银行响应 code 的映射，因此这里不虚构银行响应 code 或响应字段。</div>')+'<div class="note">银行接口以响应体 code 判定业务结果；HTTP 200 不代表业务成功。排查时应提供响应头 X-Request-ID 和 code。</div>');
  }else if(type==='supplier'){
   const endpoint=x.endpoint||(state.suppliers.find(s=>s.name===x.supplier)||{}).baseUrl+(state.suppliers.find(s=>s.name===x.supplier)||{}).endpoint||'https://mhm.lemonstea.com/api/v1/data/vin';
-  modal('供应商调用详情',kv({'平台调用时间':x.time,'请求方式':'POST','接口地址':endpoint,'Content-Type':'application/json','字符编码':'UTF-8','响应 code':x.response?.code??'—','响应 msg':x.response?.msg??'—','业务结果':supplierResult(x)})+'<h3>请求 Body（JSON 数组）</h3>'+json(requestGroups(x))+'<h3>响应 Body</h3>'+(x.response?json(x.response):'<p class="muted">未取得供应商响应体。</p>')+'<div class="note">供应商接口文档列明的错误码：403 身份校验失败；401 未开通接口权限；402 该接口访问次数已达上限。</div>');
+  modal('供应商调用详情',kv({'平台调用时间':x.time,'请求方式':'POST','接口地址':endpoint,'Content-Type':'application/json','字符编码':'UTF-8','HTTP 状态':x.httpStatus??(supplierResult(x)==='失败'?'错误响应范围为 4xx/5xx，具体状态未模拟':'演示数据未提供'),'响应 code':x.response?.code??'—','响应 msg':x.response?.msg??'—','业务结果':supplierResult(x)})+'<h3>请求 Body（JSON 数组）</h3>'+json(requestGroups(x))+'<h3>响应 Body</h3>'+(x.response?json(x.response):'<p class="muted">未取得供应商响应体。</p>')+'<div class="note">供应商接口文档列明的错误码：403 身份校验失败；401 未开通接口权限；402 该接口访问次数已达上限。错误响应的 HTTP 范围为 4xx/5xx，文档未规定这三个业务 code 必须与 HTTP 状态码相同。</div>');
  }else{
   modal('异常详情',kv({'异常ID':x.id,'异常类型':x.kind,'错误码':x.code,'企业名称':x.company,'企业税号':x.tax,'发生时间':x.time,'错误描述':x.message,'处理建议':x.suggestion,'处理状态':x.status})+(x.status==='待处理'?btn('标记已处理','resolve',x.id,'btn primary'):''));
  }
@@ -178,7 +178,7 @@ function submitQuery(form){
   response={code:200,msg:'操作成功',data:[{companyName,taxNumber,lockIn,list}]};
  }
  if(supplier){
-  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/v1/data/vin'),type:'获取企业 VIN 状态',request,response});
+  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/v1/data/vin'),type:'获取企业 VIN 状态',httpStatus:status==='成功'?200:null,request,response});
  }
  state.tasks.unshift({id:taskId,requestId,company:companyName,tax:taxNumber,vins,status:status==='成功'?'已完成':'失败'});
  if(bank){

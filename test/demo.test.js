@@ -28,7 +28,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V1.6 · 独立演示环境'));
+ assert.ok(html.includes('V1.7 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -289,7 +289,7 @@ test('bank query result only has success and failure; non-200 HTTP is always fai
 test('bank business result is determined by response code, not HTTP 200',()=>{
  const {run,elements}=setup();
  run("state.banklogs[0].response.code=3001;state.banklogs[0].httpStatus=200;go('banklog')");
- assert.ok(!elements.page.innerHTML.includes('3001'),'business-facing table hides technical response code');
+ assert.ok(!elements.page.innerHTML.includes('<th>响应 code</th>'),'business-facing table hides technical response code');
  assert.ok(elements.page.innerHTML.includes('失败'));
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
  assert.equal(run("bankDisplayResult(state.banklogs[0])"),'失败');

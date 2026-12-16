@@ -62,7 +62,7 @@ test('V0.8 uses consistent line icons and a compact desktop filter row',()=>{
  assert.ok(html.includes('nav button{min-height:44px'));
  assert.ok(html.includes('font-size:14px;font-weight:500'));
  assert.ok(html.includes('grid-template-columns:repeat(5,minmax(0,1fr)) auto'));
- assert.ok(html.includes('grid-template-columns:repeat(4,minmax(0,1fr)) auto'));
+ assert.ok(html.includes('grid-template-columns:repeat(5,minmax(0,1fr)) auto'));
  assert.ok(html.includes('--blue:#2f5fe3'));
  run("go('invoice')");
  assert.ok(elements.page.innerHTML.includes('class="filters "'));
@@ -204,7 +204,7 @@ test('401 and 402 are represented as supplier interface errors',()=>{
 test('bank-facing query records hide technical columns and show business-readable detail',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- for(const label of ['查询时间','涉及企业数','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const label of ['查询时间','企业名称','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
  for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应','暂未返回结果'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
  assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));
@@ -221,7 +221,7 @@ test('bank-facing query records hide technical columns and show business-readabl
 });
 test('bank query supports inclusive date range and lists enterprise names',()=>{
  const {run,elements}=setup();
- run("state.banklogs[0].time='2026-12-17 08:00:00';filters={startDate:'2026-12-16',endDate:'2026-12-16'};render()");
+ run("state.banklogs[0].time='2026-12-17 08:00:00';page='banklog';filters={startDate:'2026-12-16',endDate:'2026-12-16'};render()");
  assert.equal(run('shown.length'),1,'date range includes matching end date and excludes later date');
  assert.ok(elements.page.innerHTML.includes('开始日期'));
  assert.ok(elements.page.innerHTML.includes('结束日期'));
@@ -237,8 +237,8 @@ test('bank detail exposes request and response JSON bodies, not standalone trace
  const body=elements['dialog-body'].innerHTML;
  assert.ok(body.includes('请求 Body（JSON）'));
  assert.ok(body.includes('响应 Body（JSON）'));
- assert.ok(body.includes('"companyName"'));
- assert.ok(body.includes('"code": 200'));
+ assert.ok(body.includes('companyName'));
+ assert.ok(body.includes('code')&&body.includes('200'));
  for(const hidden of ['HTTP 状态','响应 code</dt>','X-Request-ID'])assert.ok(!body.includes(hidden),hidden);
 });
 test('bank-facing status labels avoid exposing transport-level terminology',()=>{

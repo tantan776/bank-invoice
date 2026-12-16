@@ -29,7 +29,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V1.8 · 独立演示环境'));
+ assert.ok(html.includes('V1.9 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -150,7 +150,7 @@ test('invoice page contains six compact overview metric cards in one desktop row
  assert.ok(elements.page.innerHTML.includes('累计车辆'));
  assert.ok(elements.page.innerHTML.includes('银行查询 VIN 次数'));
  assert.ok(elements.page.innerHTML.includes('供应商调用次数'));
- assert.ok(elements.page.innerHTML.includes('异常调用次数'));
+ assert.ok(elements.page.innerHTML.includes('异常调用累计次数'));
  assert.equal(run('exceptionCallCount()'),6);
  assert.equal(run('requestVinCount(state.banklogs[0])+requestVinCount(state.banklogs[1])'),3);
  assert.ok(html.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
@@ -370,7 +370,7 @@ test('bank business result is determined by response code, not HTTP 200',()=>{
 test('supplier call records use bank-style filters, a date range, and supplier-specific columns',()=>{
  const {run,elements}=setup();
  run("go('supplierlog')");
- for(const label of ['平台调用时间','供应商名称','接口名称','企业组数','VIN 总数','响应 msg','调用结果'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const label of ['平台调用时间','调用来源','所属银行','供应商名称','接口名称','企业组数','VIN 总数','响应 msg','调用结果'])assert.ok(elements.page.innerHTML.includes(label),label);
  for(const hidden of ['HTTP 状态','响应 code'])assert.ok(!elements.page.innerHTML.includes(hidden),hidden);
  assert.ok(!elements.page.innerHTML.includes('name="code"'));
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
@@ -404,7 +404,7 @@ test('supplier detail follows bank modal layout but renders supplier API request
  const {run,elements}=setup();
  run("detail('supplier','SL-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['供应商名称','接口名称','请求方式','接口地址','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ for(const field of ['调用来源','银行接口调用','所属银行','九江银行','银行接入配置 ID','供应商名称','接口名称','请求方式','接口地址','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
  for(const hidden of ['Content-Type','字符编码','鉴权方式','HTTP 状态','响应 code'])assert.ok(!body.includes(hidden),hidden);
  assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
  assert.ok(body.includes('<details class="business-details" open><summary>供应商返回数据</summary>'));
@@ -449,11 +449,77 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.equal(elements['role-label'].textContent,'内部运营人员');
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
  assert.equal(rows.length,5);
- assert.deepEqual(rows[0],['2026-12-16 10:15:01','中企数源','获取企业 VIN 状态',1,2,'操作成功','成功']);
- assert.deepEqual(rows[2],['2026-12-16 09:40:00','中企数源','获取企业 VIN 状态',1,1,'身份校验失败','失败']);
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','银行接口调用','九江银行','中企数源','获取企业 VIN 状态',1,2,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','内部手动查询','—','中企数源','获取企业 VIN 状态',1,1,'身份校验失败','失败']);
  run("filters={status:'失败'};render()");
  assert.equal(run('shown.length'),3,'export source follows current filters, not only the current page');
  assert.equal(JSON.parse(JSON.stringify(run('supplierExportRows(shown)'))).length,3);
+});
+test('invoice page removes the three low-value KPI cards and splits daily/cumulative bank VIN and exception counts',()=>{
+ const {run,elements}=setup();
+ run("go('invoice')");
+ const page=elements.page.innerHTML;
+ assert.equal((page.match(/class="summary-stat"/g)||[]).length,5);
+ for(const removed of ['涉及企业','累计车辆','供应商调用次数'])assert.ok(!page.includes(removed),removed);
+ for(const label of ['银行查询 VIN 当日次数','银行查询 VIN 累计次数','异常调用当日次数','异常调用累计次数'])assert.ok(page.includes(label),label);
+ assert.equal(run('bankQueryVinCount()'),7);
+ assert.equal(run('bankQueryVinCountToday()'),3);
+ assert.equal(run('exceptionCallCount()'),6);
+ assert.equal(run('exceptionCallCountToday()'),3);
+});
+test('supplier logs distinguish bank API calls from internal manual queries and filter by bank',()=>{
+ const {run,elements}=setup();
+ assert.equal(run("supplierSourceLabel(state.supplierlogs[0])"),'银行接口调用');
+ assert.equal(run("supplierSourceBank(state.supplierlogs[0])"),'九江银行');
+ assert.equal(run("supplierSourceLabel(state.supplierlogs[2])"),'内部手动查询');
+ assert.equal(run("supplierSourceBank(state.supplierlogs[2])"),'—');
+ run("go('supplierlog');filters={sourceType:'银行接口调用',sourceBankName:'九江银行'};render()");
+ assert.equal(run('shown.length'),2);
+ run("filters={sourceType:'内部手动查询'};render()");
+ assert.equal(run('shown.length'),3);
+ for(const label of ['调用来源','所属银行','银行接口调用','内部手动查询'])assert.ok(elements.page.innerHTML.includes(label),label);
+});
+test('new bank API and internal manual queries write different supplier-call source metadata',()=>{
+ const {run}=setup();
+ run('submitQuery('+queryForm('今日已同步更新')+')');
+ assert.equal(run('state.supplierlogs[0].sourceType'),'bank_api');
+ assert.equal(run('state.supplierlogs[0].sourceBankId'),'B1');
+ assert.equal(run('state.supplierlogs[0].sourceBankName'),'九江银行');
+ assert.equal(run('state.supplierlogs[0].sourceCredentialId'),'B1');
+ assert.equal(run('state.banklogs[0].bankId'),'B1');
+ run('submitQuery('+manualQueryForm('今日已同步更新')+')');
+ assert.equal(run('state.supplierlogs[0].sourceType'),'internal_manual');
+ assert.equal(run('state.supplierlogs[0].sourceBankName'),null);
+ assert.equal(run('state.supplierlogs[0].sourceOperator'),'内部运营人员');
+});
+test('legacy supplier calls are linked to a bank only when request payload and timestamp match',()=>{
+ const first=setup();
+ const saved=JSON.parse(first.run('JSON.stringify(state)'));
+ saved.supplierlogs.forEach(x=>{delete x.sourceType;delete x.sourceBankId;delete x.sourceBankName;delete x.sourceCredentialId});
+ const next=setup(JSON.stringify(saved));
+ assert.equal(next.run("supplierSourceLabel(state.supplierlogs.find(x=>x.id==='SL-001'))"),'银行接口调用');
+ assert.equal(next.run("supplierSourceBank(state.supplierlogs.find(x=>x.id==='SL-001'))"),'九江银行');
+ assert.equal(next.run("supplierSourceLabel(state.supplierlogs.find(x=>x.id==='SL-003'))"),'来源待确认');
+});
+test('daily KPI counts use local calendar day while cumulative counts retain all log records',()=>{
+ const {run}=setup();
+ run("state.banklogs.forEach(x=>x.time='2000-01-01 00:00:00');state.supplierlogs.forEach(x=>x.time='2000-01-01 00:00:00');state.banklogs[0].time=day()+' 10:00:00';state.banklogs[1].time=day()+' 10:10:00';state.banklogs[0].response={code:3001,msg:'失败'};state.supplierlogs[0].time=day()+' 10:15:00';state.supplierlogs[0].response={code:2001,msg:'失败'}");
+ assert.equal(run('bankQueryVinCount()'),7);
+ assert.equal(run('bankQueryVinCountToday()'),3);
+ assert.equal(run('exceptionCallCount()'),8);
+ assert.equal(run('exceptionCallCountToday()'),2);
+});
+test('bank integration management shows appKey mapping status without storing or displaying Secret',()=>{
+ const {run,elements}=setup();
+ run("go('settings')");
+ const page=elements.page.innerHTML;
+ for(const label of ['appKey 绑定标识','凭证状态','九江银行专属凭证（演示）'])assert.ok(page.includes(label),label);
+ assert.ok(page.includes('Secret 仅保存在服务端安全配置中'));
+ run("configForm('B1')");
+ const form=elements['dialog-body'].innerHTML;
+ assert.ok(form.includes('appKey 绑定标识（展示别名）'));
+ assert.ok(form.includes('不录入真实 appKey 或 Secret'));
+ assert.ok(!form.includes('name="secret"'));
 });
 test('failed API calls are counted from their respective logs, not manually managed exceptions',()=>{
  const {run,elements}=setup();

@@ -388,8 +388,8 @@ function settings(){
  const enabled=x=>badge(x.enabled?'已启用':'已停用');
  const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link');
  if(tab==='banks'){
-  headers=['银行名称','appKey 绑定标识','接口版本','凭证状态','状态','操作'];
-  rows=state.banks.map(x=>[esc(x.name),esc(x.appKeyAlias||'未配置'),esc(x.version||'V1.0'),esc(x.credentialStatus||'演示占位（未接真实鉴权）'),enabled(x),ops(x)]);
+  headers=['银行名称','appKey 绑定标识','银行接入接口','接口版本','凭证状态','状态','操作'];
+  rows=state.banks.map(x=>[esc(x.name),esc(x.appKeyAlias||'未配置'),'<span class="mono">POST /api/plain/v1/data/vin</span>',esc(x.version||'V1.0'),esc(x.credentialStatus||'演示占位（未接真实鉴权）'),enabled(x),ops(x)]);
  }else{
   headers=['供应商名称','接口地址','鉴权方式','凭证状态','状态','操作'];
   rows=state.suppliers.map(x=>[esc(x.name),esc(x.baseUrl+x.endpoint),esc(x.authMethod),esc(x.credentialStatus||'演示占位（未接真实鉴权）'),enabled(x),ops(x)]);
@@ -543,7 +543,7 @@ function configForm(key){
  let extra,note;
  if(tab==='banks'){
   extra=field('appKeyAlias','appKey 绑定标识（展示别名）',x.appKeyAlias||'','例如：九江银行专属凭证')+field('version','接口版本',x.version||'V1.0');
-  note='正式环境按银行分配独立 appKey，并在服务端将 appKey 映射到本银行记录；Secret 仅由服务端安全保存。本页面只保存展示别名，不录入真实 appKey 或 Secret。';
+  note='银行请求接口：POST /api/plain/v1/data/vin。正式环境按银行分配独立 appKey，并在服务端将 appKey 映射到本银行记录；Secret 仅由服务端安全保存。本页面只保存展示别名，不录入真实 appKey 或 Secret。';
  }else{
   extra=field('credentialAlias','供应商凭证绑定标识（展示别名）',x.credentialAlias||'供应商专属凭证（演示）')+field('baseUrl','服务域名',x.baseUrl||'https://mhm.lemonstea.com')+field('endpoint','接口路径',x.endpoint||'/api/v1/data/vin')+'<label>签名方式<select name="authMethod"><option '+((x.authMethod||'HMAC-SHA256')==='HMAC-SHA256'?'selected':'')+'>HMAC-SHA256</option></select></label>';
   note='供应商 appKey/Secret 与银行 appKey/Secret 独立配置；凭证只由服务端安全保存，本页面仅展示绑定别名，不录入或回显 Secret。';

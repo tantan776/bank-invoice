@@ -230,23 +230,32 @@ function seed(){
  return {
   invoices,
   banks:[{id:'B1',name:'九江银行',version:'V1.0',enabled:true}],
-  suppliers:[{id:'S1',name:'中企数源',baseUrl:'https://mhm.lemonstea.com',endpoint:'/api/v1/data/vin',authMethod:'HMAC-SHA256',enabled:true}],
+  suppliers:[{id:'S1',name:'中企数源',baseUrl:'https://mhm.lemonstea.com',endpoint:'/api/plain/v1/data/vin',authMethod:'HMAC-SHA256',enabled:true}],
   banklogs:[
    {id:'RQ-001',bank:'九江银行',time:'2026-12-16 10:15:00',request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],httpStatus:200,xRequestId:null,response:JSON.parse(JSON.stringify(responseA))}, 
    {id:'RQ-002',bank:'九江银行',time:'2026-12-16 10:20:00',request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],httpStatus:200,xRequestId:null,response:JSON.parse(JSON.stringify(responseB))},
    ...bankFailureExamples()
   ],
   supplierlogs:[
-   {id:'SL-001',time:'2026-12-16 10:15:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:JSON.parse(JSON.stringify(responseA))},
-   {id:'SL-002',time:'2026-12-16 10:20:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:JSON.parse(JSON.stringify(responseB))},
-   {id:'SL-003',time:'2026-12-16 09:40:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:null,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[0].vin]}],response:{code:403,msg:'身份校验失败'}},
-   {id:'SL-004',time:'2026-12-16 09:45:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:null,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[1].vin]}],response:{code:401,msg:'未开通接口权限'}},
-   {id:'SL-005',time:'2026-12-16 09:50:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:null,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:{code:402,msg:'该接口访问次数已达上限'}}
+   {id:'SL-001',time:'2026-12-16 10:15:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:JSON.parse(JSON.stringify(responseA))},
+   {id:'SL-002',time:'2026-12-16 10:20:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:JSON.parse(JSON.stringify(responseB))},
+   {id:'SL-003',time:'2026-12-16 09:40:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[0].vin]}],response:{code:2001,msg:'身份校验失败'}},
+   {id:'SL-004',time:'2026-12-16 09:45:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[1].vin]}],response:{code:2002,msg:'未开通接口权限'}},
+   {id:'SL-005',time:'2026-12-16 09:50:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:{code:2003,msg:'该接口访问次数已达上限'}}
   ]
  };
 }
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||seed();if(!Array.isArray(state.invoices)||!Array.isArray(state.supplierlogs)||!state.suppliers?.[0]?.endpoint)state=seed()}catch(e){state=seed()}
 state.banklogs=mergeBankFailureExamples(Array.isArray(state.banklogs)?state.banklogs:[]);
+const supplierEndpoint='/api/plain/v1/data/vin';
+state.suppliers.forEach(x=>{if(x.endpoint==='/api/v1/data/vin')x.endpoint=supplierEndpoint});
+state.supplierlogs.forEach(x=>{
+ if(typeof x.endpoint==='string')x.endpoint=x.endpoint.replace('/api/v1/data/vin',supplierEndpoint);
+ const oldCode=Number(x.response?.code);
+ const mapped={403:[2001,'身份校验失败'],401:[2002,'未开通接口权限'],402:[2003,'该接口访问次数已达上限']}[oldCode];
+ if(mapped){x.response.code=mapped[0];x.response.msg=mapped[1];if(x.httpStatus==null)x.httpStatus=200}
+});
+
 let page='invoice',tab='banks',filters={},offset=0,shown=[],toastTimer;
 function save(){try{localStorage.setItem(KEY,JSON.stringify(state))}catch(e){notify('浏览器存储不可用，本次操作仅在当前页面保留')}}
 function notify(s){$('toast').textContent=s;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').textContent='',3500)}
@@ -276,8 +285,9 @@ function invoice(){
  ];
  const metrics='<div class="summary-stats">'+stats.map(([n,v,t])=>'<div class="summary-stat"><span>'+n+'</span><strong>'+v+'</strong><small>'+t+'</small></div>').join('')+'</div>';
  const all=state.invoices.filter(x=>match(x.vin,'vin')&&match(x.company+' '+x.tax,'company')&&eq(x.result,'result')&&eq(x.status,'status')&&eq(x.lockIn,'lockIn'));const rows=pagination(all);
- return heading('发票查询','内部发票数据工作台：查看已获取的发票信息，或手动发起供应商查询',btn('手动发起查询','new-query','','btn primary'))+metrics+'<section class="panel">'+filterForm(input('vin','车辆 VIN','输入 VIN')+input('company','企业名称 / 税号','输入企业或税号')+select('result','查询结果',['已返回发票数据','已返回历史数据','接口调用失败'])+select('status','发票状态',['正常','红冲','作废','已红冲-部分','未知'])+select('lockIn','授权/同步状态',['今日已同步更新','今日未授权，展示为历史数据']))+'<div class="toolbar" style="margin-bottom:12px"><span class="muted">筛选仅查询平台已保存的发票档案；获取最新数据请使用「手动发起查询」。车辆档案按企业税号 + VIN 组合维度管理。</span><div class="space"></div>'+btn('导出','export')+'</div>'+table(['VIN','企业名称','发票种类','发票状态','查询结果','授权/同步状态','开票日期','操作'],rows.map(x=>[esc(x.vin),'<strong>'+esc(x.company)+'</strong>',esc(x.type),badge(x.status),badge(x.result),badge(x.lockIn),esc(x.date),btn('详情','invoice-detail',x.id,'link')]))+footer()+'</section>'
+ return heading('发票查询','发票档案管理：查看平台已获取并保存的企业发票信息，支持手动发起查询并更新最新数据',btn('手动发起查询','new-query','','btn primary'))+metrics+'<section class="panel">'+filterForm(input('vin','车辆 VIN','输入 VIN')+input('company','企业名称 / 税号','输入企业或税号')+select('result','最近获取结果',['已返回发票数据','已返回历史数据'])+select('status','发票状态',['正常','红冲','作废','已红冲-部分','未知'])+select('lockIn','授权/同步状态',['今日已同步更新','今日未授权，展示为历史数据']))+'<div class="toolbar" style="margin-bottom:12px"><span class="muted">筛选仅查询平台已保存的发票档案；手动发起查询用于获取最新发票信息。车辆档案按企业税号 + VIN 组合维度管理。</span><div class="space"></div>'+btn('导出','export')+'</div>'+table(['VIN','企业名称','发票种类','发票状态','最近获取结果','授权/同步状态','开票日期','操作'],rows.map(x=>[esc(x.vin),'<strong>'+esc(x.company)+'</strong>',esc(x.type),badge(x.status),badge(x.result),badge(x.lockIn),esc(x.date),btn('详情','invoice-detail',x.id,'link')]))+footer()+'</section>'
 }
+
 function requestGroups(x){
  if(Array.isArray(x.request))return x.request;
  if(x.company||x.tax||Array.isArray(x.vins))return [{companyName:x.company||'',taxNumber:x.tax||'',vinList:Array.isArray(x.vins)?x.vins:[]}];
@@ -337,15 +347,16 @@ function bankResponseRows(x){
 function supplierResponseRows(x){
  const data=Array.isArray(x.response?.data)?x.response.data:[];
  return data.flatMap(group=>{
-  const list=Array.isArray(group.list)&&group.list.length?group.list:[null];
-  return list.map(item=>[esc(group.companyName),esc(group.taxNumber),esc(group.lockIn),esc(item?.vin),esc(item?.fpzl),esc(item?.fpzt),esc(item?.kprq)]);
+  const list=Array.isArray(group.list)?group.list:[];
+  return list.map(item=>[esc(group.companyName),esc(group.taxNumber),esc(group.lockIn),esc(item.vin),esc(item.fpzl),esc(item.fpzt),esc(item.kprq)]);
  });
 }
+
 function detail(type,key){
  const map={invoice:state.invoices,bank:state.banklogs,supplier:state.supplierlogs};
  const x=map[type]?.find(r=>r.id===key);if(!x)return;
  if(type==='invoice'){
-  modal('车辆发票详情',kv({'VIN':x.vin,'企业名称':x.company,'税号':x.tax,'发票种类':x.type,'发票状态':x.status,'查询结果':x.result,'开票日期':x.date,'供应商授权/同步状态（lockIn）':x.lockIn,'最近记录时间':x.updated,'数据来源':x.source})+'<h3>历史查询快照</h3>'+(x.history.length?json(x.history):'<p class="muted">暂无历史快照</p>'));
+  modal('车辆发票详情',kv({'VIN':x.vin,'企业名称':x.company,'税号':x.tax,'发票种类':x.type,'发票状态':x.status,'最近获取结果':x.result,'开票日期':x.date,'供应商授权/同步状态（lockIn）':x.lockIn,'最近记录时间':x.updated,'数据来源':x.source})+'<h3>历史查询快照</h3>'+(x.history.length?json(x.history):'<p class="muted">暂无历史快照</p>'));
  }else if(type==='bank'){
   const response=x.response&&typeof x.response.code==='number'?x.response:null;
   const requestRows=requestGroups(x).map(group=>[esc(group.companyName),esc(group.taxNumber),Array.isArray(group.vinList)?group.vinList.length:0,esc((group.vinList||[]).join('、'))]);
@@ -355,19 +366,30 @@ function detail(type,key){
   modal('银行查询详情',kv({'查询时间':x.time,'企业名称':bankCompanySummary(x),'VIN 总数':requestVinCount(x),'查询结果':bankDisplayResult(x),'响应 code':response?.code??'—','处理提示信息':response?.msg??'暂未取得平台响应'})+requestSection+responseSection+tech+'<div class="note">如需平台协助排查，可将请求与响应报文提供给平台运维。</div>');
  }else if(type==='supplier'){
   const config=state.suppliers.find(s=>s.name===x.supplier)||{};
-  const endpoint=x.endpoint||(config.baseUrl||'https://mhm.lemonstea.com')+(config.endpoint||'/api/v1/data/vin');
+  const endpoint=x.endpoint||(config.baseUrl||'https://mhm.lemonstea.com')+(config.endpoint||'/api/plain/v1/data/vin');
   const response=x.response&&typeof x.response==='object'?x.response:null;
   const requestRows=requestGroups(x).map(group=>[esc(group.companyName),esc(group.taxNumber),Array.isArray(group.vinList)?group.vinList.length:0,esc((group.vinList||[]).join('、'))]);
   const requestSection='<details class="business-details" open><summary>请求企业及车辆</summary>'+table(['企业名称','税号','VIN 数量','VIN 列表'],requestRows)+'</details>';
-  const responseSection='<details class="business-details" open><summary>供应商返回数据</summary>'+(Array.isArray(response?.data)&&response.data.length?table(['企业名称','税号','授权/同步状态','VIN','发票种类','发票状态','开票日期'],supplierResponseRows(x)):response?'<div class="note">本次响应未包含企业 VIN 发票明细。</div>':'<div class="note">未取得供应商响应，暂无返回数据。</div>')+'</details>';
+  const responseRows=supplierResponseRows(x);\n  const responseSection='<details class="business-details" open><summary>供应商返回数据</summary>'+(responseRows.length?table(['企业名称','税号','授权/同步状态','VIN','发票种类','发票状态','开票日期'],responseRows):Array.isArray(response?.data)?'<div class="note">查询成功，供应商返回的发票明细为空。</div>':response?'<div class="note">本次响应未包含企业 VIN 发票明细。</div>':'<div class="note">未取得供应商响应，暂无返回数据。</div>')+'</details>';
   const tech='<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary><h3>请求 Body（JSON 数组）</h3>'+json(requestGroups(x))+'<h3>响应 Body（JSON）</h3>'+(response?json(response):'<p class="muted">未取得供应商响应体。</p>')+'</details>';
   modal('供应商调用详情',kv({'平台调用时间':x.time,'供应商名称':x.supplier||config.name||'—','接口名称':x.type||'获取企业 VIN 状态','请求方式':'POST','接口地址':endpoint,'响应 msg':response?.msg??'—','调用结果':supplierResult(x)})+requestSection+responseSection+tech);
  }
 }
 function queryForm(bank){
- const intro=bank?'模拟银行 API 请求：平台接收银行请求后调用供应商，并分别生成银行查询记录与供应商调用记录；不会发送真实网络请求。':'手动查询：平台将模拟调用供应商 POST /api/v1/data/vin；成功后更新发票档案并新增供应商调用记录，不生成银行查询记录。当前为演示数据，不会发送真实网络请求。';
+ const intro=bank?'模拟银行 API 请求：平台接收银行请求后调用供应商，并分别生成银行查询记录与供应商调用记录；不会发送真实网络请求。':'手动查询：平台通过供应商接口获取最新发票信息；成功且返回发票明细时更新档案，失败仅展示提示并记录供应商调用日志。当前为原型演示，使用模拟响应，不会发送真实网络请求。';
  const bankField=bank?'<label>银行<select name="bankId" required>'+state.banks.filter(x=>x.enabled).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
  const submitLabel=bank?'提交模拟请求':'确认查询并调用供应商';
+ const scenarios=[
+  ['今日已同步更新','今日已同步更新（成功返回发票明细）'],
+  ['今日未授权，展示为历史数据','今日未授权，展示为历史数据（成功返回历史数据）'],
+  ['empty','查询成功，但无发票明细'],
+  ['2001','2001 身份校验失败'],
+  ['2002','2002 未开通接口权限'],
+  ['2003','2003 该接口访问次数已达上限'],
+  ['3001','3001 数据查询暂不可用，请稍后重试'],
+  ['3002','3002 服务内部异常'],
+  ['transport','网络/网关异常（未取得供应商响应）']
+ ];
  const body='<div class="note">'+intro+'</div>'
   +'<form id="query-form" data-bank="'+(bank?'yes':'no')+'">'
   +'<div class="fields">'+bankField
@@ -375,9 +397,7 @@ function queryForm(bank){
   +'<label>纳税人识别号<input name="taxNumber" placeholder="15、18或20位税号" required></label>'
   +'<label class="wide">VIN 列表（支持批量，每行一条，也可用逗号或分号分隔）<textarea name="vins" placeholder="TEST0000000000008&#10;TEST0000000000009" required></textarea></label>'
   +'<label class="wide">模拟供应商返回场景<select name="scenario">'
-  +'<option value="今日已同步更新">今日已同步更新（成功）</option>'
-  +'<option value="今日未授权，展示为历史数据">今日未授权，展示为历史数据（成功返回历史数据）</option>'
-  +'<option value="403">403 身份校验失败</option><option value="401">401 未开通接口权限</option><option value="402">402 接口访问次数已达上限</option>'
+  +scenarios.map(([value,label])=>'<option value="'+esc(value)+'">'+esc(label)+'</option>').join('')
   +'</select></label></div><button type="submit" class="btn primary">'+submitLabel+'</button></form>';
  modal(bank?'模拟银行 API 请求':'手动发起查询',body);
 }
@@ -394,42 +414,67 @@ function submitQuery(form){
  const requestId=bank?id('RQ'):id('INQ');
  const time=stamp();
  const request=[{companyName,taxNumber,vinList:vins}];
- let response=null,status='失败',msg='未配置可用供应商',lockIn='';
- if(supplier&&['401','402','403'].includes(scenario)){
-  const code=Number(scenario);
-  msg=({401:'未开通接口权限',402:'该接口访问次数已达上限',403:'身份校验失败'})[scenario];
-  response={code,msg};
-
+ const errorMessages={
+  '2001':'身份校验失败',
+  '2002':'未开通接口权限',
+  '2003':'该接口访问次数已达上限',
+  '3001':'数据查询暂不可用，请稍后重试',
+  '3002':'服务内部异常'
+ };
+ let response=null,status='失败',msg='未配置可用供应商',lockIn='',httpStatus=null,noInvoiceData=false;
+ if(supplier&&errorMessages[scenario]){
+  msg=errorMessages[scenario];
+  response={code:Number(scenario),msg};
+  httpStatus=200;
+ }else if(supplier&&scenario==='transport'){
+  msg='供应商接口暂时无法连接，请稍后重试';
+  httpStatus=502;
  }else if(supplier){
   status='成功';
-  lockIn=scenario;
-  const invoiceTypes=['机动车销售统一发票','数电纸质发票-机动车销售统一发票','数电发票-增值税专用发票','数电发票-二手车销售统一发票'];
-  const invoiceStatuses=['正常','红冲','作废','已红冲-部分','未知'];
-  const list=vins.map((vin,index)=>{
-   let inv=state.invoices.find(x=>x.tax===taxNumber&&x.vin===vin);
-   if(inv)inv.history.unshift({time:inv.updated,result:inv.result,fpzl:inv.type,fpzt:inv.status,kprq:inv.date,lockIn:inv.lockIn});
-   else{inv={id:id('I'),vin,company:companyName,tax:taxNumber,history:[]};state.invoices.unshift(inv)}
-   const old=lockIn==='今日未授权，展示为历史数据';
-   inv.company=companyName;inv.tax=taxNumber;
-   inv.type=inv.type||invoiceTypes[index%invoiceTypes.length];
-   inv.status=inv.status||invoiceStatuses[index%invoiceStatuses.length];
-   inv.date=inv.date&&inv.date!=='—'?inv.date:(old?'2026-11-20':day());
-   inv.lockIn=lockIn;inv.result=old?'已返回历史数据':'已返回发票数据';inv.updated=time;inv.source=supplier.name;
-   return {vin,fpzl:inv.type,fpzt:inv.status,kprq:inv.date};
-  });
-  response={code:200,msg:'操作成功',data:[{companyName,taxNumber,lockIn,list}]};
+  httpStatus=200;
+  lockIn=scenario==='今日未授权，展示为历史数据'?'今日未授权，展示为历史数据':'今日已同步更新';
+  if(scenario==='empty'){
+   noInvoiceData=true;
+   response={code:200,msg:'操作成功',data:[{companyName,taxNumber,lockIn,list:[]}]};
+  }else{
+   const invoiceTypes=['机动车销售统一发票','数电纸质发票-机动车销售统一发票','数电发票-增值税专用发票','数电发票-二手车销售统一发票'];
+   const invoiceStatuses=['正常','红冲','作废','已红冲-部分','未知'];
+   const list=vins.map((vin,index)=>{
+    let inv=state.invoices.find(x=>x.tax===taxNumber&&x.vin===vin);
+    if(inv){
+     if(!Array.isArray(inv.history))inv.history=[];
+     inv.history.unshift({time:inv.updated,result:inv.result,fpzl:inv.type,fpzt:inv.status,kprq:inv.date,lockIn:inv.lockIn});
+    }else{
+     inv={id:id('I'),vin,company:companyName,tax:taxNumber,history:[]};
+     state.invoices.unshift(inv);
+    }
+    const old=lockIn==='今日未授权，展示为历史数据';
+    inv.company=companyName;inv.tax=taxNumber;
+    inv.type=inv.type||invoiceTypes[index%invoiceTypes.length];
+    inv.status=inv.status||invoiceStatuses[index%invoiceStatuses.length];
+    inv.date=inv.date&&inv.date!=='—'?inv.date:(old?'2026-11-20':day());
+    inv.lockIn=lockIn;inv.result=old?'已返回历史数据':'已返回发票数据';inv.updated=time;inv.source=supplier.name;
+    return {vin,fpzl:inv.type,fpzt:inv.status,kprq:inv.date};
+   });
+   response={code:200,msg:'操作成功',data:[{companyName,taxNumber,lockIn,list}]};
+  }
  }
  if(supplier){
-  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/v1/data/vin'),type:'获取企业 VIN 状态',httpStatus:status==='成功'?200:null,request,response});
+  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/plain/v1/data/vin'),type:'获取企业 VIN 状态',httpStatus,response:response||null,request,response});
  }
  if(bank){
   const bankResponse=status==='成功'?response:null;
   state.banklogs.unshift({id:requestId,bank:bank.name,time,request,httpStatus:bankResponse?200:null,xRequestId:null,response:bankResponse});
  }
  save();$('dialog').close();render();
- notify(status==='成功'?(lockIn==='今日未授权，展示为历史数据'?'查询成功，返回历史数据':'模拟查询成功'):(supplier?'已记录供应商接口错误：'+msg:'未配置可用供应商，未发起供应商调用'));
+ if(!supplier)notify('未配置可用供应商，暂无法发起查询');
+ else if(status==='失败')notify('查询失败：'+(response?.msg||msg));
+ else if(noInvoiceData)notify('查询成功，暂无发票明细');
+ else if(lockIn==='今日未授权，展示为历史数据')notify('查询成功，已更新为供应商返回的历史数据');
+ else notify(bank?'模拟查询成功':'查询成功，发票档案已更新');
 }
-function configForm(key){const x=state[tab].find(r=>r.id===key)||{};const field=(n,title,v,placeholder='')=>'<label>'+title+'<input name="'+n+'" value="'+esc(v||'')+'" placeholder="'+esc(placeholder)+'" required></label>';let extra=tab==='banks'?field('version','接口版本',x.version||'V1.0'):field('baseUrl','服务域名',x.baseUrl||'https://mhm.lemonstea.com')+field('endpoint','接口路径',x.endpoint||'/api/v1/data/vin')+'<label>签名方式<select name="authMethod"><option '+((x.authMethod||'HMAC-SHA256')==='HMAC-SHA256'?'selected':'')+'>HMAC-SHA256</option></select></label>';modal(key?'编辑配置':'新增配置','<form id="config-form" data-id="'+esc(key)+'"><div class="fields">'+field('name','名称',x.name)+extra+'</div><div class="note">鉴权字段 appKey、timestamp、nonce、sign。secret 由正式后端安全保管，不在此页面填写。</div><button type="submit" class="btn primary">保存配置</button></form>')}
+
+function configForm(key){const x=state[tab].find(r=>r.id===key)||{};const field=(n,title,v,placeholder='')=>'<label>'+title+'<input name="'+n+'" value="'+esc(v||'')+'" placeholder="'+esc(placeholder)+'" required></label>';let extra=tab==='banks'?field('version','接口版本',x.version||'V1.0'):field('baseUrl','服务域名',x.baseUrl||'https://mhm.lemonstea.com')+field('endpoint','接口路径',x.endpoint||'/api/plain/v1/data/vin')+'<label>签名方式<select name="authMethod"><option '+((x.authMethod||'HMAC-SHA256')==='HMAC-SHA256'?'selected':'')+'>HMAC-SHA256</option></select></label>';modal(key?'编辑配置':'新增配置','<form id="config-form" data-id="'+esc(key)+'"><div class="fields">'+field('name','名称',x.name)+extra+'</div><div class="note">鉴权字段 appKey、timestamp、nonce、sign。secret 由正式后端安全保管，不在此页面填写。</div><button type="submit" class="btn primary">保存配置</button></form>')}
 function saveConfig(form){const f=Object.fromEntries(new FormData(form));Object.keys(f).forEach(k=>f[k]=String(f[k]).trim());const key=form.dataset.id;const old=state[tab].find(x=>x.id===key);if(!f.name){notify('名称不能为空');return}if(tab==='suppliers'){if(!/^https:\/\/[^/]+$/i.test(f.baseUrl)||!f.endpoint.startsWith('/')){notify('请填写 HTTPS 服务域名及以 / 开头的接口路径');return}f.authMethod='HMAC-SHA256'}if(old)Object.assign(old,f);else state[tab].push({...f,id:id(tab==='banks'?'B':'S'),enabled:true});save();$('dialog').close();render();notify('配置已保存（仅本地演示）')}
 
 function csvCell(v){let value=String(v??'');if(/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"'}

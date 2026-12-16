@@ -6,7 +6,7 @@ const path=require('node:path');
 const vm=require('node:vm');
 const html=fs.readFileSync(path.join(__dirname,'../index.html'),'utf8');
 const script=html.match(/<script>([\s\S]*?)<\/script>/)[1];
-function setup(){
+function setup(saved=null){
  const elements={};
  class MockFormData{
   constructor(form){this.form=form}
@@ -15,7 +15,7 @@ function setup(){
  }
  const context=vm.createContext({
   document:{getElementById:k=>elements[k]??=( {innerHTML:'',textContent:'',open:false,showModal(){this.open=true},close(){this.open=false}}),addEventListener(){}},
-  localStorage:{getItem(){return null},setItem(){}},
+  localStorage:{getItem(){return saved},setItem(){}},
   setTimeout(){},clearTimeout(){},FormData:MockFormData
  });
  vm.runInContext(script,context);
@@ -28,7 +28,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V1.4 · 独立演示环境'));
+ assert.ok(html.includes('V1.5 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -149,7 +149,7 @@ test('invoice page contains six compact overview metric cards in one desktop row
  assert.ok(elements.page.innerHTML.includes('银行查询 VIN 次数'));
  assert.ok(elements.page.innerHTML.includes('供应商调用次数'));
  assert.ok(elements.page.innerHTML.includes('异常调用次数'));
- assert.equal(run('exceptionCallCount()'),3);
+ assert.equal(run('exceptionCallCount()'),6);
  assert.equal(run('requestVinCount(state.banklogs[0])+requestVinCount(state.banklogs[1])'),3);
  assert.ok(html.includes('grid-template-columns:repeat(6,minmax(0,1fr))'));
 });
@@ -168,7 +168,7 @@ test('supplier success is one synchronous VIN status API call',()=>{
  assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日已同步更新');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回发票数据');
  assert.equal(run('state.banklogs[0].response.data[0].lockIn'),'今日已同步更新');
- assert.equal(run('exceptionCallCount()'),3);
+ assert.equal(run('exceptionCallCount()'),6);
 });
 test('lockIn historical-data status is successful response, not enterprise-management error',()=>{
  const {run}=setup();
@@ -189,7 +189,7 @@ test('supplier 403 response is recorded in the supplier log without a separate e
  assert.equal(run("state.supplierlogs[0].response.code"),403);
  assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
- assert.equal(run('exceptionCallCount()'),5);
+ assert.equal(run('exceptionCallCount()'),8);
  assert.ok(!run('state.errors'));
 });
 test('401 and 402 are represented as supplier interface errors',()=>{
@@ -198,13 +198,13 @@ test('401 and 402 are represented as supplier interface errors',()=>{
  run('submitQuery('+queryForm('402')+')');
  assert.ok(run("state.supplierlogs.some(e=>e.response.code===401&&e.response.msg==='未开通接口权限')"));
  assert.ok(run("state.supplierlogs.some(e=>e.response.code===402&&e.response.msg==='该接口访问次数已达上限')"));
- assert.equal(run('exceptionCallCount()'),7);
+ assert.equal(run('exceptionCallCount()'),10);
 });
 
 test('bank-facing query records hide technical columns and show business-readable detail',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- for(const label of ['查询时间','企业名称 / 税号','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const label of ['查询时间','企业名称','税号','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
  for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应','暂未返回结果'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
  assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));
@@ -227,9 +227,9 @@ test('bank query supports inclusive date range and lists enterprise names',()=>{
  assert.ok(elements.page.innerHTML.includes('结束日期'));
  assert.ok(elements.page.innerHTML.includes('type="date"'));
  assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司'));
- assert.ok(elements.page.innerHTML.includes('<th>企业名称 / 税号</th>'));
- assert.ok(elements.page.innerHTML.includes('company-cell-name'));
- assert.ok(elements.page.innerHTML.includes('company-cell-tax'));
+ assert.ok(elements.page.innerHTML.includes('<th>企业名称</th><th>税号</th>'));
+ assert.ok(!elements.page.innerHTML.includes('company-cell-name'));
+ assert.ok(!elements.page.innerHTML.includes('company-cell-tax'));
  assert.ok(elements.page.innerHTML.includes('91360100MA1DEMO002'));
  run("state.banklogs[1].request.push({companyName:'第三家示例企业',taxNumber:'91360100MA1DEMO003',vinList:['TEST0000000000009']});filters={};render()");
  assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司'));
@@ -312,8 +312,11 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
  assert.ok(elements.page.innerHTML.includes('导出当前筛选结果'));
  assert.equal(JSON.stringify(run('bankExportRows(shown)')),JSON.stringify([
-  ['2026-12-16 10:15:00','示例汽车销售有限公司 / 91360100MA1DEMO001',2,'成功'],
-  ['2026-12-16 10:20:00','示例汽车贸易有限公司 / 91360100MA1DEMO002',1,'成功']
+  ['2026-12-16 10:15:00','示例汽车销售有限公司','91360100MA1DEMO001',2,'成功'],
+  ['2026-12-16 10:20:00','示例汽车贸易有限公司','91360100MA1DEMO002',1,'成功'],
+  ['2026-12-15 09:40:00','示例汽车销售有限公司','91360100MA1DEMO001',1,'失败'],
+  ['2026-12-15 09:45:00','示例汽车贸易有限公司','91360100MA1DEMO002',1,'失败'],
+  ['2026-12-15 09:50:00','示例汽车销售有限公司','91360100MA1DEMO001',2,'失败']
  ]));
  run("go('supplierlog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
@@ -332,19 +335,51 @@ test('bank and supplier log pages share the filter layout and expose role-approp
 test('failed API calls are counted from their respective logs, not manually managed exceptions',()=>{
  const {run,elements}=setup();
  assert.equal(run('state.supplierlogs.filter(x=>supplierResult(x)==="失败").length'),3);
- assert.equal(run('state.banklogs.filter(x=>bankResult(x)==="失败").length'),0);
- assert.equal(run('exceptionCallCount()'),3);
+ assert.equal(run('state.banklogs.filter(x=>bankResult(x)==="失败").length'),3);
+ assert.equal(run('exceptionCallCount()'),6);
  run("state.banklogs[0].response.code=3001;state.banklogs[0].httpStatus=200;go('invoice')");
- assert.equal(run('exceptionCallCount()'),4);
+ assert.equal(run('exceptionCallCount()'),7);
  assert.ok(elements.page.innerHTML.includes('异常调用次数'));
 });
 test('non-200 gateway responses are counted as transport failures',()=>{
  const {run}=setup();
  run("state.banklogs[0].response=null;state.banklogs[0].httpStatus=502");
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
- assert.equal(run('exceptionCallCount()'),4);
+ assert.equal(run('exceptionCallCount()'),7);
 });
 test('HTML content escapes untrusted values',()=>{
  const {run}=setup();
  assert.equal(run("esc('<script>')"),'&lt;script&gt;');
+});
+
+test('bank failure demo records use documented business codes and can be filtered and inspected',()=>{
+ const {run,elements}=setup();
+ run("go('banklog');filters={status:'失败'};render()");
+ assert.equal(run('shown.length'),3);
+ assert.equal(JSON.stringify(run('shown.map(x=>x.response.code)')),JSON.stringify([1003,2001,3001]));
+ for(const [id,code,msg] of [
+  ['RQ-DEMO-FAIL-1003',1003,'参数字段格式或长度不符'],
+  ['RQ-DEMO-FAIL-2001',2001,'身份校验失败'],
+  ['RQ-DEMO-FAIL-3001',3001,'数据查询暂不可用，请稍后重试']
+ ]){
+  run('detail("bank",'+JSON.stringify(id)+')');
+  const body=elements['dialog-body'].innerHTML;
+  assert.ok(body.includes('响应 code'));
+  assert.ok(body.includes(String(code)));
+  assert.ok(body.includes(msg));
+  assert.ok(body.includes('本次响应未包含发票明细'));
+ }
+ assert.equal(run('state.supplierlogs.length'),5);
+});
+test('existing browser data gets failure samples once without losing saved records',()=>{
+ const first=setup();
+ const saved=JSON.parse(first.run('JSON.stringify(state)'));
+ saved.banklogs=saved.banklogs.filter(x=>!x.id.startsWith('RQ-DEMO-FAIL-'));
+ saved.banklogs.push({...saved.banklogs[0],id:'USER-SAVED-RECORD'});
+ const next=setup(JSON.stringify(saved));
+ assert.equal(next.run('state.banklogs.length'),6);
+ assert.ok(next.run("state.banklogs.some(x=>x.id==='USER-SAVED-RECORD')"));
+ assert.equal(next.run('mergeBankFailureExamples(state.banklogs).length'),6);
+ const again=setup(next.run('JSON.stringify(state)'));
+ assert.equal(again.run('state.banklogs.length'),6);
 });

@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>发票服务管理平台</title>
 <style>
-:root{--nav:#14253d;--blue:#2464da;--ink:#18263b;--muted:#6d7c90;--line:#e3e9f0;--bg:#f4f6fa;--green:#15805b;--red:#ba3e43;--amber:#a76b13}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}aside{width:224px;background:var(--nav);color:#fff;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:24px 14px;z-index:2}.brand{display:flex;gap:12px;align-items:center;padding:0 10px 29px}.logo{background:#3976e5;border-radius:9px;width:36px;height:36px;display:grid;place-items:center;font-weight:700;font-size:20px}.brand strong{display:block;font-size:16px;white-space:nowrap}.brand small{font-size:11px;color:#9eafc6}.nav-label{color:#91a6bf;font-size:11px;padding:0 13px 12px;letter-spacing:1px}nav{display:grid;gap:5px}nav button{background:transparent;color:#bac8da;border:0;border-radius:7px;text-align:left;padding:11px 14px;display:flex;align-items:center;gap:12px}nav button.active{background:#285eac;color:#fff;font-weight:600}nav button:hover{background:#254467;color:#fff}.nav-icon{width:19px;text-align:center;font-size:17px}.nav-footer{margin-top:auto;padding:14px;color:#9eafc6;border-top:1px solid #35445b;font-size:12px}main{margin-left:224px;min-height:100vh}header{height:65px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:15px}.top-meta{display:flex;align-items:center;gap:14px;color:var(--muted)}.demo{font-size:11px;color:#946414;background:#fff4db;border-radius:4px;padding:3px 8px;white-space:nowrap}.wrap{max-width:1600px;margin:auto;padding:26px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.heading h1{margin:0;font-size:23px;font-weight:650;letter-spacing:.1px}.heading p{margin:4px 0 0;color:var(--muted);font-size:13px}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:17px}.panel h2{font-size:15px;margin:0 0 15px}.summary-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin:0 0 14px}.summary-stat{min-width:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.summary-stat span{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.summary-stat strong{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums;margin:4px 0}.summary-stat small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.split{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.bar-row{display:grid;grid-template-columns:48px 1fr 36px;align-items:center;gap:10px;margin:11px 0;font-size:12px;color:var(--muted)}.track{height:10px;background:#eef2f7;border-radius:4px;overflow:hidden}.bar{height:100%;background:#5284df;border-radius:4px}.health-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.health-row:last-child{border:0}.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}label{display:grid;gap:5px;color:#45556a;font-size:12px}input,select,textarea{border:1px solid #d5dde7;border-radius:6px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px #2464da20}textarea{min-height:85px;resize:vertical}.filters input{width:200px}.btn{border:1px solid #d5dde7;background:#fff;border-radius:6px;padding:8px 14px;color:#34445b;white-space:nowrap}.btn:hover{border-color:var(--blue);color:var(--blue)}.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.primary:hover{color:white;background:#1955c2}.link{border:0;background:none;color:var(--blue);padding:3px 0;text-align:left}.danger{color:var(--red)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.space{flex:1}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{font-size:12px;color:#596a7f;background:#f5f7fa;font-weight:600}td,th{padding:11px 12px;border-bottom:1px solid #edf0f4}td{font-size:13px}tr:hover td{background:#fafbff}.pill{display:inline-block;border-radius:4px;padding:2px 8px;background:#edf1f6;color:#536479;font-size:12px}.ok{color:var(--green);background:#e8f5ee}.bad{color:var(--red);background:#fcecef}.wait{color:var(--amber);background:#fff4df}.foot{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;padding-top:13px;align-items:center}.muted{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:45px 0}.tabs{display:flex;gap:25px;border-bottom:1px solid var(--line);margin-bottom:20px}.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 4px 11px;color:var(--muted)}.tabs button.selected{color:var(--blue);font-weight:600;border-color:var(--blue)}.note{background:#edf4ff;border:1px solid #dbe7fd;color:#365b90;padding:11px 14px;border-radius:6px;font-size:12px;margin-bottom:16px}dialog{border:1px solid var(--line);border-radius:12px;width:min(760px,94vw);max-height:88vh;padding:0;box-shadow:0 15px 70px #15294340}dialog::backdrop{background:#15243c70}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}.dialog-head strong{font-size:17px}.dialog-body{padding:20px;overflow:auto}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}.fields .wide{grid-column:1/-1}.kv{display:grid;grid-template-columns:125px minmax(0,1fr);gap:8px 12px;margin:0 0 18px}.kv dt{color:var(--muted);font-size:12px}.kv dd{margin:0;overflow-wrap:anywhere}pre{background:#f5f7fa;border:1px solid var(--line);border-radius:6px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.toast{position:fixed;right:24px;bottom:24px;z-index:5;background:#193550;color:white;padding:12px 18px;border-radius:8px;box-shadow:0 5px 20px #0002}.toast:empty{display:none}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.warn-text{color:var(--amber)}@media(max-width:900px){aside{width:184px}.brand strong{font-size:13px}main{margin-left:184px}.wrap{padding:16px}.split{grid-template-columns:1fr}.summary-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){aside{position:static;width:auto;padding:12px}.brand{padding:0 0 10px}.nav-label,.nav-footer{display:none}nav{grid-template-columns:repeat(3,1fr)}nav button{padding:8px;font-size:12px;gap:5px}.nav-icon{display:none}main{margin:0}header{padding:0 12px;height:48px}.top-meta{gap:5px}.wrap{padding:12px}.heading{align-items:flex-start;flex-wrap:wrap}.fields{grid-template-columns:1fr}.panel{padding:12px}.filters input{width:160px}.summary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:90px 1fr}}
+:root{--nav:#14253d;--blue:#2464da;--ink:#18263b;--muted:#6d7c90;--line:#e3e9f0;--bg:#f4f6fa;--green:#15805b;--red:#ba3e43;--amber:#a76b13}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.6 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif}button,input,select,textarea{font:inherit}button{cursor:pointer}aside{width:224px;background:var(--nav);color:#fff;position:fixed;inset:0 auto 0 0;display:flex;flex-direction:column;padding:24px 14px;z-index:2}.brand{display:flex;gap:12px;align-items:center;padding:0 10px 29px}.logo{background:#3976e5;border-radius:9px;width:36px;height:36px;display:grid;place-items:center;font-weight:700;font-size:20px}.brand strong{display:block;font-size:16px;white-space:nowrap}.brand small{font-size:11px;color:#9eafc6}.nav-label{color:#91a6bf;font-size:11px;padding:0 13px 12px;letter-spacing:1px}nav{display:grid;gap:5px}nav button{background:transparent;color:#bac8da;border:0;border-radius:7px;text-align:left;padding:11px 14px;display:flex;align-items:center;gap:12px}nav button.active{background:#285eac;color:#fff;font-weight:600}nav button:hover{background:#254467;color:#fff}.nav-icon{width:19px;text-align:center;font-size:17px}.nav-footer{margin-top:auto;padding:14px;color:#9eafc6;border-top:1px solid #35445b;font-size:12px}main{margin-left:224px;min-height:100vh}header{height:65px;background:white;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;padding:0 26px;gap:15px}.top-meta{display:flex;align-items:center;gap:14px;color:var(--muted)}.demo{font-size:11px;color:#946414;background:#fff4db;border-radius:4px;padding:3px 8px;white-space:nowrap}.wrap{max-width:1600px;margin:auto;padding:26px}.heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}.heading h1{margin:0;font-size:23px;font-weight:650;letter-spacing:.1px}.heading p{margin:4px 0 0;color:var(--muted);font-size:13px}.panel{background:white;border:1px solid var(--line);border-radius:10px;padding:20px;margin-bottom:17px}.panel h2{font-size:15px;margin:0 0 15px}.summary-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:0 0 14px}.summary-stat{min-width:0;background:#fff;border:1px solid var(--line);border-radius:8px;padding:10px 12px}.summary-stat span{display:block;color:var(--muted);font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.summary-stat strong{display:block;font-size:23px;line-height:1.25;font-variant-numeric:tabular-nums;margin:4px 0}.summary-stat small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.split{display:grid;grid-template-columns:1.25fr 1fr;gap:16px}.bar-row{display:grid;grid-template-columns:48px 1fr 36px;align-items:center;gap:10px;margin:11px 0;font-size:12px;color:var(--muted)}.track{height:10px;background:#eef2f7;border-radius:4px;overflow:hidden}.bar{height:100%;background:#5284df;border-radius:4px}.health-row{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:12px 0}.health-row:last-child{border:0}.filters{display:flex;align-items:end;gap:12px;flex-wrap:wrap;margin-bottom:18px}label{display:grid;gap:5px;color:#45556a;font-size:12px}input,select,textarea{border:1px solid #d5dde7;border-radius:6px;padding:9px 10px;background:#fff;color:var(--ink);min-width:0;outline:none}input:focus,select:focus,textarea:focus{border-color:var(--blue);box-shadow:0 0 0 2px #2464da20}textarea{min-height:85px;resize:vertical}.filters input{width:200px}.btn{border:1px solid #d5dde7;background:#fff;border-radius:6px;padding:8px 14px;color:#34445b;white-space:nowrap}.btn:hover{border-color:var(--blue);color:var(--blue)}.primary{background:var(--blue);color:#fff;border-color:var(--blue)}.primary:hover{color:white;background:#1955c2}.link{border:0;background:none;color:var(--blue);padding:3px 0;text-align:left}.danger{color:var(--red)}.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.space{flex:1}.table-wrap{overflow:auto}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}th{font-size:12px;color:#596a7f;background:#f5f7fa;font-weight:600}td,th{padding:11px 12px;border-bottom:1px solid #edf0f4}td{font-size:13px}tr:hover td{background:#fafbff}.pill{display:inline-block;border-radius:4px;padding:2px 8px;background:#edf1f6;color:#536479;font-size:12px}.ok{color:var(--green);background:#e8f5ee}.bad{color:var(--red);background:#fcecef}.wait{color:var(--amber);background:#fff4df}.foot{display:flex;justify-content:space-between;gap:10px;color:var(--muted);font-size:12px;padding-top:13px;align-items:center}.muted{color:var(--muted)}.empty{text-align:center;color:var(--muted);padding:45px 0}.tabs{display:flex;gap:25px;border-bottom:1px solid var(--line);margin-bottom:20px}.tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 4px 11px;color:var(--muted)}.tabs button.selected{color:var(--blue);font-weight:600;border-color:var(--blue)}.note{background:#edf4ff;border:1px solid #dbe7fd;color:#365b90;padding:11px 14px;border-radius:6px;font-size:12px;margin-bottom:16px}dialog{border:1px solid var(--line);border-radius:12px;width:min(760px,94vw);max-height:88vh;padding:0;box-shadow:0 15px 70px #15294340}dialog::backdrop{background:#15243c70}.dialog-head{display:flex;align-items:center;justify-content:space-between;padding:16px 20px;border-bottom:1px solid var(--line)}.dialog-head strong{font-size:17px}.dialog-body{padding:20px;overflow:auto}.fields{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px}.fields .wide{grid-column:1/-1}.kv{display:grid;grid-template-columns:125px minmax(0,1fr);gap:8px 12px;margin:0 0 18px}.kv dt{color:var(--muted);font-size:12px}.kv dd{margin:0;overflow-wrap:anywhere}pre{background:#f5f7fa;border:1px solid var(--line);border-radius:6px;padding:12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:12px}.toast{position:fixed;right:24px;bottom:24px;z-index:5;background:#193550;color:white;padding:12px 18px;border-radius:8px;box-shadow:0 5px 20px #0002}.toast:empty{display:none}.mono{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}.warn-text{color:var(--amber)}@media(max-width:900px){aside{width:184px}.brand strong{font-size:13px}main{margin-left:184px}.wrap{padding:16px}.split{grid-template-columns:1fr}.summary-stats{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:640px){aside{position:static;width:auto;padding:12px}.brand{padding:0 0 10px}.nav-label,.nav-footer{display:none}nav{grid-template-columns:repeat(3,1fr)}nav button{padding:8px;font-size:12px;gap:5px}.nav-icon{display:none}main{margin:0}header{padding:0 12px;height:48px}.top-meta{gap:5px}.wrap{padding:12px}.heading{align-items:flex-start;flex-wrap:wrap}.fields{grid-template-columns:1fr}.panel{padding:12px}.filters input{width:160px}.summary-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.kv{grid-template-columns:90px 1fr}}
 .filters.log-filters{display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr)) auto;align-items:end;gap:12px;margin-bottom:14px}.filters.log-filters label{min-width:0}.filters.log-filters input,.filters.log-filters select{width:100%}.filter-actions{display:flex;align-items:center;gap:8px;white-space:nowrap}.filters.log-filters .filter-actions{justify-self:end;align-self:end}.log-export-toolbar{display:flex;align-items:center;gap:8px;padding:0 0 12px;margin-bottom:10px;border-bottom:1px solid #edf0f4;color:var(--muted);font-size:12px}.tech-details{margin-top:16px;border:1px solid var(--line);border-radius:7px;padding:10px 12px;background:#fafbfd}.tech-details summary{cursor:pointer;color:#536479;font-size:12px;font-weight:600}.tech-details .kv{margin:12px 0 2px}.business-details{margin-top:14px;border:1px solid var(--line);border-radius:8px;background:#fff;overflow:hidden}.business-details summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;padding:12px 14px;background:#f7f9fc;color:#334155;font-size:14px;font-weight:650}.business-details summary::-webkit-details-marker{display:none}.business-details summary:before{content:'›';display:inline-block;color:#64748b;font-size:20px;line-height:12px;transform:rotate(0deg);transition:transform .15s}.business-details[open] summary:before{transform:rotate(90deg)}.business-details .table-wrap{margin:0 12px 12px}.business-details .note{margin:0 12px 12px}@media(max-width:1100px){.filters.log-filters{grid-template-columns:repeat(2,minmax(0,1fr))}.filters.log-filters .filter-actions{grid-column:1/-1;justify-self:end}}@media(max-width:640px){.filters.log-filters{grid-template-columns:1fr}.filters.log-filters .filter-actions{grid-column:auto;justify-self:stretch}.filters.log-filters .filter-actions .btn{flex:1}.log-export-toolbar{align-items:flex-start;flex-wrap:wrap}}
 /* V0.7 enterprise console visual system */
 :root{--nav:#fff;--blue:#2864d8;--ink:#263448;--muted:#7a8798;--line:#e7ecf3;--bg:#f5f7fc;--green:#16815c;--red:#c0444d;--amber:#a76b13}
@@ -68,7 +68,7 @@ tr:hover td{background:#fafcff}
 .tabs{display:flex;gap:23px;border-bottom:1px solid var(--line);margin-bottom:17px}
 .tabs button{background:none;border:0;border-bottom:2px solid transparent;padding:0 4px 10px;color:#788699;font-size:12px}
 .tabs button.selected{color:var(--blue);font-weight:650;border-color:var(--blue)}
-.summary-stats{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:11px;margin:0 0 15px}
+.summary-stats{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:11px;margin:0 0 15px}
 .summary-stat{min-width:0;background:#fff;border:1px solid var(--line);border-radius:9px;padding:11px 13px;box-shadow:0 1px 2px rgba(31,50,79,.02)}
 .summary-stat span{display:block;color:#7e8b9b;font-size:11px}
 .summary-stat strong{display:block;font-size:22px;line-height:1.25;font-variant-numeric:tabular-nums;margin:4px 0;color:#26364b}
@@ -180,7 +180,7 @@ td,th{padding:16px 14px}
  <div class="top-brand"><div class="logo">票</div><div><strong>发票服务管理平台</strong><small>INVOICE SERVICE</small></div></div>
  <div class="top-meta"><span class="demo">模拟数据</span><span class="role-chip"><span class="role-dot"></span><span id="role-label">内部运营人员</span></span></div>
 </div>
-<aside><div class="nav-label">业务前台</div><nav id="nav"></nav><div class="nav-footer">V1.8 · 独立演示环境<br>预留 VFS 集成能力</div></aside>
+<aside><div class="nav-label">业务前台</div><nav id="nav"></nav><div class="nav-footer">V1.9 · 独立演示环境<br>预留 VFS 集成能力</div></aside>
 <main><div class="breadcrumb"><span>业务前台</span><span class="crumb-sep">/</span><span>发票服务</span><span class="crumb-sep">/</span><strong id="crumb">发票查询</strong></div><div class="wrap" id="page"></div></main>
 <dialog id="dialog"><div class="dialog-head"><strong id="dialog-title"></strong><button class="btn" data-action="close" aria-label="关闭">关闭</button></div><div class="dialog-body" id="dialog-body"></div></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -229,7 +229,7 @@ function seed(){
  const responseB={code:200,msg:'操作成功',data:[{companyName:companyB.name,taxNumber:companyB.tax,lockIn:history,list:listB}]};
  return {
   invoices,
-  banks:[{id:'B1',name:'九江银行',version:'V1.0',enabled:true}],
+  banks:[{id:'B1',name:'九江银行',version:'V1.0',appKeyAlias:'九江银行专属凭证（演示）',credentialStatus:'演示占位（未接真实鉴权）',enabled:true}],
   suppliers:[{id:'S1',name:'中企数源',baseUrl:'https://mhm.lemonstea.com',endpoint:'/api/plain/v1/data/vin',authMethod:'HMAC-SHA256',enabled:true}],
   banklogs:[
    {id:'RQ-001',bank:'九江银行',time:'2026-12-16 10:15:00',request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],httpStatus:200,xRequestId:null,response:JSON.parse(JSON.stringify(responseA))}, 
@@ -237,16 +237,25 @@ function seed(){
    ...bankFailureExamples()
   ],
   supplierlogs:[
-   {id:'SL-001',time:'2026-12-16 10:15:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:JSON.parse(JSON.stringify(responseA))},
-   {id:'SL-002',time:'2026-12-16 10:20:01',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:JSON.parse(JSON.stringify(responseB))},
-   {id:'SL-003',time:'2026-12-16 09:40:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[0].vin]}],response:{code:2001,msg:'身份校验失败'}},
-   {id:'SL-004',time:'2026-12-16 09:45:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[1].vin]}],response:{code:2002,msg:'未开通接口权限'}},
-   {id:'SL-005',time:'2026-12-16 09:50:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:{code:2003,msg:'该接口访问次数已达上限'}}
+   {id:'SL-001',time:'2026-12-16 10:15:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:JSON.parse(JSON.stringify(responseA))},
+   {id:'SL-002',time:'2026-12-16 10:20:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:JSON.parse(JSON.stringify(responseB))},
+   {id:'SL-003',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:40:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[0].vin]}],response:{code:2001,msg:'身份校验失败'}},
+   {id:'SL-004',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:45:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[1].vin]}],response:{code:2002,msg:'未开通接口权限'}},
+   {id:'SL-005',sourceType:'internal_manual',sourceOperator:'内部运营人员',time:'2026-12-16 09:50:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/plain/v1/data/vin',type:'获取企业 VIN 状态',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:{code:2003,msg:'该接口访问次数已达上限'}}
   ]
  };
 }
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||seed();if(!Array.isArray(state.invoices)||!Array.isArray(state.supplierlogs)||!state.suppliers?.[0]?.endpoint)state=seed()}catch(e){state=seed()}
 state.banklogs=mergeBankFailureExamples(Array.isArray(state.banklogs)?state.banklogs:[]);
+state.banklogs.forEach(log=>{
+ if(!log.bankId){
+  const bank=state.banks.find(x=>x.name===log.bank);
+  if(bank)log.bankId=bank.id;
+ }
+ if(!log.appKeyConfigId&&log.bankId)log.appKeyConfigId=log.bankId;
+});
+state.supplierlogs.forEach(inferSupplierSource);
+
 const supplierEndpoint='/api/plain/v1/data/vin';
 state.suppliers.forEach(x=>{if(x.endpoint==='/api/v1/data/vin')x.endpoint=supplierEndpoint});
 state.supplierlogs.forEach(x=>{
@@ -277,17 +286,15 @@ function render(){ $('nav').innerHTML=MENU.map(([k,icon,n])=>'<button data-actio
 function invoice(){
  const stats=[
   ['接入银行',state.banks.filter(x=>x.enabled).length,'已启用'],
-  ['涉及企业',new Set(state.invoices.map(x=>x.tax)).size,'查询记录去重'],
-  ['累计车辆',new Set(state.invoices.map(x=>x.tax+'|'+x.vin)).size,'按税号 + VIN 去重'],
-  ['银行查询 VIN 次数',state.banklogs.reduce((n,x)=>n+requestVinCount(x),0),'累计请求'],
-  ['供应商调用次数',state.supplierlogs.length,'累计调用'],
-  ['异常调用次数',exceptionCallCount(),'两类接口失败记录']
+  ['银行查询 VIN 当日次数',bankQueryVinCountToday(),'今日银行请求 VIN 数'],
+  ['银行查询 VIN 累计次数',bankQueryVinCount(),'全部银行请求 VIN 数'],
+  ['异常调用当日次数',exceptionCallCountToday(),'银行接口 + 供应商接口失败记录'],
+  ['异常调用累计次数',exceptionCallCount(),'银行接口 + 供应商接口失败记录']
  ];
  const metrics='<div class="summary-stats">'+stats.map(([n,v,t])=>'<div class="summary-stat"><span>'+n+'</span><strong>'+v+'</strong><small>'+t+'</small></div>').join('')+'</div>';
  const all=state.invoices.filter(x=>match(x.vin,'vin')&&match(x.company+' '+x.tax,'company')&&eq(x.result,'result')&&eq(x.status,'status')&&eq(x.lockIn,'lockIn'));const rows=pagination(all);
  return heading('发票查询','内部发票数据工作台：管理平台已获取并保存的企业发票档案，支持手动发起查询并更新最新数据',btn('手动发起查询','new-query','','btn primary'))+metrics+'<section class="panel">'+filterForm(input('vin','车辆 VIN','输入 VIN')+input('company','企业名称 / 税号','输入企业或税号')+select('result','最近获取结果',['已返回发票数据','已返回历史数据'])+select('status','发票状态',['正常','红冲','作废','已红冲-部分','未知'])+select('lockIn','授权/同步状态',['今日已同步更新','今日未授权，展示为历史数据']))+'<div class="toolbar" style="margin-bottom:12px"><span class="muted">筛选仅查询平台已保存的发票档案；手动发起查询用于获取最新发票信息。车辆档案按企业税号 + VIN 组合维度管理。</span><div class="space"></div>'+btn('导出','export')+'</div>'+table(['VIN','企业名称','发票种类','发票状态','最近获取结果','授权/同步状态','开票日期','操作'],rows.map(x=>[esc(x.vin),'<strong>'+esc(x.company)+'</strong>',esc(x.type),badge(x.status),badge(x.result),badge(x.lockIn),esc(x.date),btn('详情','invoice-detail',x.id,'link')]))+footer()+'</section>'
 }
-
 function requestGroups(x){
  if(Array.isArray(x.request))return x.request;
  if(x.company||x.tax||Array.isArray(x.vins))return [{companyName:x.company||'',taxNumber:x.tax||'',vinList:Array.isArray(x.vins)?x.vins:[]}];
@@ -304,6 +311,50 @@ function bankCompanyExportColumn(x,field){return bankCompanyEntries(x).map(g=>g[
 function bankDateInRange(x){const date=String(x.time||'').slice(0,10);return (!filters.startDate||date>=filters.startDate)&&(!filters.endDate||date<=filters.endDate)}
 function supplierDateInRange(x){const date=String(x.time||'').slice(0,10);return (!filters.startDate||date>=filters.startDate)&&(!filters.endDate||date<=filters.endDate)}
 function requestVinCount(x){return requestGroups(x).reduce((n,g)=>n+(Array.isArray(g.vinList)?g.vinList.length:0),0)}
+function supplierSourceLabel(x){
+ if(x.sourceType==='bank_api')return '银行接口调用';
+ if(x.sourceType==='internal_manual')return '内部手动查询';
+ return '来源待确认';
+}
+function supplierSourceBank(x){
+ if(x.sourceType!=='bank_api')return '—';
+ return x.sourceBankName||x.bank||'银行未识别';
+}
+function inferSupplierSource(log){
+ if(log.sourceType)return;
+ const payload=JSON.stringify(requestGroups(log));
+ const time=Date.parse(String(log.time||'').replace(' ','T'));
+ const match=state.banklogs.find(bankLog=>{
+  if(JSON.stringify(requestGroups(bankLog))!==payload)return false;
+  const bankTime=Date.parse(String(bankLog.time||'').replace(' ','T'));
+  return Number.isFinite(time)&&Number.isFinite(bankTime)&&Math.abs(time-bankTime)<=5*60*1000;
+ });
+ if(match){
+  const bank=state.banks.find(x=>x.id===match.bankId||x.name===match.bank);
+  log.sourceType='bank_api';
+  log.sourceBankId=bank?.id||match.bankId||null;
+  log.sourceBankName=bank?.name||match.bank||'银行未识别';
+  log.sourceCredentialId=match.appKeyConfigId||bank?.id||null;
+ }else{
+  log.sourceType='unknown';
+  log.sourceBankId=null;
+  log.sourceBankName=null;
+ }
+}
+function bankQueryVinCount(logs=state.banklogs){
+ return logs.reduce((n,x)=>n+requestVinCount(x),0);
+}
+function bankQueryVinCountToday(){
+ return bankQueryVinCount(state.banklogs.filter(x=>String(x.time||'').slice(0,10)===day()));
+}
+function exceptionCallCountForDate(date=null){
+ const bankLogs=state.banklogs.filter(x=>!date||String(x.time||'').slice(0,10)===date);
+ const supplierLogs=state.supplierlogs.filter(x=>!date||String(x.time||'').slice(0,10)===date);
+ return bankLogs.filter(x=>isFailedCall(bankResult(x))).length+supplierLogs.filter(x=>isFailedCall(supplierResult(x))).length;
+}
+function exceptionCallCount(){return exceptionCallCountForDate()}
+function exceptionCallCountToday(){return exceptionCallCountForDate(day())}
+
 function bankResult(x){
  const raw=x.httpStatus??x.http;
  if(raw!==undefined&&raw!==null&&Number.isFinite(Number(raw))&&Number(raw)!==200)return '失败';
@@ -327,13 +378,24 @@ function banklog(){
  return heading('银行查询记录','查看本机构发起的发票查询记录及平台返回结果')+'<section class="panel">'+filterForm(select('status','查询结果',['成功','失败'])+input('company','企业名称 / 税号')+input('vin','VIN')+dateInput('startDate','开始日期')+dateInput('endDate','结束日期'),'log-filters bank-filters')+logExportToolbar('export-bank')+table(['查询时间','所属银行','企业名称','税号','VIN 总数','查询结果','操作'],rows.map(x=>[esc(x.time),esc(x.bank||'—'),bankCompanyColumn(x,'companyName'),bankCompanyColumn(x,'taxNumber'),requestVinCount(x),badge(bankDisplayResult(x)),btn('详情','bank-detail',x.id,'link')]))+footer()+'</section>';
 }
 function supplierlog(){
- const rows=pagination(state.supplierlogs.filter(x=>eq(supplierResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&supplierDateInRange(x)));
- return heading('供应商调用记录','查看平台向供应商发起的 VIN 状态查询及供应商返回结果')+'<section class="panel">'+filterForm(select('status','调用结果',['成功','失败'])+input('company','企业名称 / 税号')+input('vin','VIN')+dateInput('startDate','开始日期')+dateInput('endDate','结束日期'),'log-filters supplier-filters')+logExportToolbar('export-supplier')+table(['平台调用时间','供应商名称','接口名称','企业组数','VIN 总数','响应 msg','调用结果','操作'],rows.map(x=>[esc(x.time),esc(x.supplier||'—'),esc(x.type||'获取企业 VIN 状态'),requestGroupCount(x),requestVinCount(x),esc(x.response?.msg??'—'),badge(supplierResult(x)),btn('详情','supplier-detail',x.id,'link')]))+footer()+'</section>';
+ const rows=pagination(state.supplierlogs.filter(x=>eq(supplierSourceLabel(x),'sourceType')&&eq(supplierSourceBank(x),'sourceBankName')&&eq(supplierResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&supplierDateInRange(x)));
+ const sources=['银行接口调用','内部手动查询','来源待确认'];
+ const bankNames=[...new Set(state.banks.map(x=>x.name))];
+ return heading('供应商调用记录','区分银行 API 触发与内部手动查询，并追溯对应银行及供应商返回结果')+'<section class="panel">'+filterForm(select('sourceType','调用来源',sources)+select('sourceBankName','所属银行',bankNames)+select('status','调用结果',['成功','失败'])+input('company','企业名称 / 税号')+input('vin','VIN')+dateInput('startDate','开始日期')+dateInput('endDate','结束日期'),'log-filters supplier-filters')+logExportToolbar('export-supplier')+table(['平台调用时间','调用来源','所属银行','供应商名称','接口名称','企业组数','VIN 总数','响应 msg','调用结果'],rows.map(x=>[esc(x.time),badge(supplierSourceLabel(x)),esc(supplierSourceBank(x)),esc(x.supplier||'—'),esc(x.type||'获取企业 VIN 状态'),requestGroupCount(x),requestVinCount(x),esc(x.response?.msg??'—'),badge(supplierResult(x)),btn('详情','supplier-detail',x.id,'link')]))+footer()+'</section>';
 }
-function settings(){let headers,rows;const enabled=x=>badge(x.enabled?'已启用':'已停用');const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link');
-if(tab==='banks'){headers=['银行名称','接口版本','状态','操作'];rows=state.banks.map(x=>[esc(x.name),esc(x.version),enabled(x),ops(x)])}
-else{headers=['供应商名称','接口地址','鉴权方式','状态','操作'];rows=state.suppliers.map(x=>[esc(x.name),esc(x.baseUrl+x.endpoint),esc(x.authMethod),enabled(x),ops(x)])}
-return heading('接入管理','维护银行及供应商接口配置')+'<section class="panel"><div class="tabs">'+[['banks','银行管理'],['suppliers','供应商管理']].map(([k,n])=>'<button data-action="tab" data-id="'+k+'" class="'+(tab===k?'selected':'')+'">'+n+'</button>').join('')+'</div><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>'}
+function settings(){
+ let headers,rows;
+ const enabled=x=>badge(x.enabled?'已启用':'已停用');
+ const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link');
+ if(tab==='banks'){
+  headers=['银行名称','appKey 绑定标识','接口版本','凭证状态','状态','操作'];
+  rows=state.banks.map(x=>[esc(x.name),esc(x.appKeyAlias||'未配置'),esc(x.version||'V1.0'),esc(x.credentialStatus||'演示占位（未接真实鉴权）'),enabled(x),ops(x)]);
+ }else{
+  headers=['供应商名称','接口地址','鉴权方式','状态','操作'];
+  rows=state.suppliers.map(x=>[esc(x.name),esc(x.baseUrl+x.endpoint),esc(x.authMethod),enabled(x),ops(x)]);
+ }
+ return heading('接入管理','维护银行 appKey 与银行身份的映射关系，以及供应商接口配置')+'<section class="panel"><div class="tabs">'+[['banks','银行管理'],['suppliers','供应商管理']].map(([k,n])=>'<button data-action="tab" data-id="'+k+'" class="'+(tab===k?'selected':'')+'">'+n+'</button>').join('')+'</div><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'<div class="note" style="margin-top:14px">正式环境由服务端校验 appKey、timestamp、nonce、sign，并通过 appKey 映射到银行记录。Secret 仅保存在服务端安全配置中，不在浏览器展示或存储。本原型仅演示配置关系，不执行真实鉴权。</div></section>';
+}
 function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
 function kv(obj){return '<dl class="kv">'+Object.entries(obj).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
 const json=x=>'<pre>'+esc(JSON.stringify(x,null,2))+'</pre>';
@@ -373,7 +435,7 @@ function detail(type,key){
   const responseRows=supplierResponseRows(x);
   const responseSection='<details class="business-details" open><summary>供应商返回数据</summary>'+(responseRows.length?table(['企业名称','税号','授权/同步状态','VIN','发票种类','发票状态','开票日期'],responseRows):Array.isArray(response?.data)?'<div class="note">查询成功，供应商返回的发票明细为空。</div>':response?'<div class="note">本次响应未包含企业 VIN 发票明细。</div>':'<div class="note">未取得供应商响应，暂无返回数据。</div>')+'</details>';
   const tech='<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary><h3>请求 Body（JSON 数组）</h3>'+json(requestGroups(x))+'<h3>响应 Body（JSON）</h3>'+(response?json(response):'<p class="muted">未取得供应商响应体。</p>')+'</details>';
-  modal('供应商调用详情',kv({'平台调用时间':x.time,'供应商名称':x.supplier||config.name||'—','接口名称':x.type||'获取企业 VIN 状态','请求方式':'POST','接口地址':endpoint,'响应 msg':response?.msg??'—','调用结果':supplierResult(x)})+requestSection+responseSection+tech);
+  modal('供应商调用详情',kv({'平台调用时间':x.time,'调用来源':supplierSourceLabel(x),'所属银行':supplierSourceBank(x),'银行接入配置 ID':x.sourceCredentialId||x.sourceBankId||'—','内部操作人':x.sourceOperator||'—','供应商名称':x.supplier||config.name||'—','接口名称':x.type||'获取企业 VIN 状态','请求方式':'POST','接口地址':endpoint,'响应 msg':response?.msg??'—','调用结果':supplierResult(x)})+requestSection+responseSection+tech);
  }
 }
 function queryForm(bank){
@@ -461,11 +523,11 @@ function submitQuery(form){
   }
  }
  if(supplier){
-  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/plain/v1/data/vin'),type:'获取企业 VIN 状态',httpStatus,request,response});
+  state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/plain/v1/data/vin'),type:'获取企业 VIN 状态',sourceType:bank?'bank_api':'internal_manual',sourceBankId:bank?bank.id:null,sourceBankName:bank?bank.name:null,sourceCredentialId:bank?bank.id:null,sourceOperator:bank?null:'内部运营人员',httpStatus,request,response});
  }
  if(bank){
   const bankResponse=status==='成功'?response:null;
-  state.banklogs.unshift({id:requestId,bank:bank.name,time,request,httpStatus:bankResponse?200:null,xRequestId:null,response:bankResponse});
+  state.banklogs.unshift({id:requestId,bank:bank.name,bankId:bank.id,appKeyConfigId:bank.id,time,request,httpStatus:bankResponse?200:null,xRequestId:null,response:bankResponse});
  }
  save();$('dialog').close();render();
  if(!supplier)notify('未配置可用供应商，暂无法发起查询');
@@ -475,9 +537,36 @@ function submitQuery(form){
  else notify(bank?'模拟查询成功':'查询成功，发票档案已更新');
 }
 
-function configForm(key){const x=state[tab].find(r=>r.id===key)||{};const field=(n,title,v,placeholder='')=>'<label>'+title+'<input name="'+n+'" value="'+esc(v||'')+'" placeholder="'+esc(placeholder)+'" required></label>';let extra=tab==='banks'?field('version','接口版本',x.version||'V1.0'):field('baseUrl','服务域名',x.baseUrl||'https://mhm.lemonstea.com')+field('endpoint','接口路径',x.endpoint||'/api/plain/v1/data/vin')+'<label>签名方式<select name="authMethod"><option '+((x.authMethod||'HMAC-SHA256')==='HMAC-SHA256'?'selected':'')+'>HMAC-SHA256</option></select></label>';modal(key?'编辑配置':'新增配置','<form id="config-form" data-id="'+esc(key)+'"><div class="fields">'+field('name','名称',x.name)+extra+'</div><div class="note">鉴权字段 appKey、timestamp、nonce、sign。secret 由正式后端安全保管，不在此页面填写。</div><button type="submit" class="btn primary">保存配置</button></form>')}
-function saveConfig(form){const f=Object.fromEntries(new FormData(form));Object.keys(f).forEach(k=>f[k]=String(f[k]).trim());const key=form.dataset.id;const old=state[tab].find(x=>x.id===key);if(!f.name){notify('名称不能为空');return}if(tab==='suppliers'){if(!/^https:\/\/[^/]+$/i.test(f.baseUrl)||!f.endpoint.startsWith('/')){notify('请填写 HTTPS 服务域名及以 / 开头的接口路径');return}f.authMethod='HMAC-SHA256'}if(old)Object.assign(old,f);else state[tab].push({...f,id:id(tab==='banks'?'B':'S'),enabled:true});save();$('dialog').close();render();notify('配置已保存（仅本地演示）')}
-
+function configForm(key){
+ const x=state[tab].find(r=>r.id===key)||{};
+ const field=(n,title,v,placeholder='')=>'<label>'+title+'<input name="'+n+'" value="'+esc(v||'')+'" placeholder="'+esc(placeholder)+'" required></label>';
+ let extra,note;
+ if(tab==='banks'){
+  extra=field('appKeyAlias','appKey 绑定标识（展示别名）',x.appKeyAlias||'','例如：九江银行专属凭证')+field('version','接口版本',x.version||'V1.0');
+  note='正式环境按银行分配独立 appKey，并在服务端将 appKey 映射到本银行记录；Secret 仅由服务端安全保存。本页面只保存展示别名，不录入真实 appKey 或 Secret。';
+ }else{
+  extra=field('baseUrl','服务域名',x.baseUrl||'https://mhm.lemonstea.com')+field('endpoint','接口路径',x.endpoint||'/api/plain/v1/data/vin')+'<label>签名方式<select name="authMethod"><option '+((x.authMethod||'HMAC-SHA256')==='HMAC-SHA256'?'selected':'')+'>HMAC-SHA256</option></select></label>';
+  note='鉴权字段由正式后端安全保管，不在此页面填写 Secret。';
+ }
+ modal(key?'编辑配置':'新增配置','<form id="config-form" data-id="'+esc(key)+'"><div class="fields">'+field('name','名称',x.name)+extra+'</div><div class="note">'+note+'</div><button type="submit" class="btn primary">保存配置</button></form>');
+}
+function saveConfig(form){
+ const f=Object.fromEntries(new FormData(form));
+ Object.keys(f).forEach(k=>f[k]=String(f[k]).trim());
+ const key=form.dataset.id;
+ const old=state[tab].find(x=>x.id===key);
+ if(!f.name){notify('名称不能为空');return}
+ if(tab==='banks'){
+  if(!f.appKeyAlias||!f.version){notify('请填写银行名称、appKey 绑定展示标识和接口版本');return}
+  f.credentialStatus='演示占位（未接真实鉴权）';
+ }else{
+  if(!/^https:\/\/[^/]+$/i.test(f.baseUrl)||!f.endpoint.startsWith('/')){notify('请填写 HTTPS 服务域名及以 / 开头的接口路径');return}
+  f.authMethod='HMAC-SHA256';
+ }
+ if(old)Object.assign(old,f);
+ else state[tab].push({...f,id:id(tab==='banks'?'B':'S'),enabled:true});
+ save();$('dialog').close();render();notify('配置已保存（仅本地演示）');
+}
 function csvCell(v){let value=String(v??'');if(/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"'}
 function downloadCsv(filename,headers,rows){
  const data=[headers,...rows].map(row=>row.map(csvCell).join(',')).join('\r\n');
@@ -485,10 +574,10 @@ function downloadCsv(filename,headers,rows){
  const a=document.createElement('a');a.href=url;a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(url),1000);
 }
 function bankExportRows(rows){return rows.map(x=>[x.time,x.bank||'—',bankCompanyExportColumn(x,'companyName'),bankCompanyExportColumn(x,'taxNumber'),requestVinCount(x),bankDisplayResult(x)])}
-function supplierExportRows(rows){return rows.map(x=>[x.time,x.supplier||'—',x.type||'获取企业 VIN 状态',requestGroupCount(x),requestVinCount(x),x.response?.msg??'—',supplierResult(x)])}
+function supplierExportRows(rows){return rows.map(x=>[x.time,supplierSourceLabel(x),supplierSourceBank(x),x.supplier||'—',x.type||'获取企业 VIN 状态',requestGroupCount(x),requestVinCount(x),x.response?.msg??'—',supplierResult(x)])}
 function exportCsv(){const keys=['vin','company','tax','type','status','result','lockIn','date','updated'];downloadCsv('invoice-demo.csv',['VIN','企业名称','税号','发票种类','发票状态','查询结果','授权/同步状态','开票日期','记录时间'],shown.map(x=>keys.map(k=>x[k])))}
 function exportBankCsv(){downloadCsv('bank-query-records.csv',['查询时间','所属银行','企业名称','税号','VIN 总数','查询结果'],bankExportRows(shown))}
-function exportSupplierCsv(){downloadCsv('supplier-call-records.csv',['平台调用时间','供应商名称','接口名称','企业组数','VIN 总数','响应 msg','调用结果'],supplierExportRows(shown))}
+function exportSupplierCsv(){downloadCsv('supplier-call-records.csv',['平台调用时间','调用来源','所属银行','供应商名称','接口名称','企业组数','VIN 总数','响应 msg','调用结果'],supplierExportRows(shown))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,k=b.dataset.id||'';if(a==='nav')go(k);else if(a==='close')$('dialog').close();else if(a==='reset-filter'){filters={};offset=0;render()}else if(a==='prev'){offset=Math.max(0,offset-1);render()}else if(a==='next'){offset=Math.min(Math.max(0,Math.ceil(shown.length/10)-1),offset+1);render()}else if(a==='tab'){tab=k;render()}else if(a==='new-query'||a==='bank-query')queryForm(a==='bank-query');else if(a.endsWith('-detail'))detail(a.split('-')[0],k);else if(a==='edit-config')configForm(k);else if(a==='toggle-config'){const x=state[tab].find(r=>r.id===k);if(x){x.enabled=!x.enabled;save();render();notify('启停状态已更新')}}else if(a==='export')exportCsv();else if(a==='export-bank')exportBankCsv();else if(a==='export-supplier')exportSupplierCsv();else if(a==='reset-demo'&&confirm('清除当前浏览器演示操作并恢复初始数据？')){state=seed();save();go('invoice');notify('演示数据已重置')}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='filters'){const next=Object.fromEntries(new FormData(f));if((page==='banklog'||page==='supplierlog')&&next.startDate&&next.endDate&&next.startDate>next.endDate){notify('开始日期不能晚于结束日期');return}filters=next;offset=0;render()}else if(f.id==='query-form')submitQuery(f);else if(f.id==='config-form')saveConfig(f)});
 render();

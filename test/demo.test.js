@@ -518,6 +518,7 @@ test('bank integration management shows appKey mapping status without storing or
  run("configForm('B1')");
  const form=elements['dialog-body'].innerHTML;
  assert.ok(form.includes('appKey 绑定标识（展示别名）'));
+ assert.ok(form.includes('POST /api/plain/v1/data/vin'));
  assert.ok(form.includes('不录入真实 appKey 或 Secret'));
  assert.ok(!form.includes('name="secret"'));
 });

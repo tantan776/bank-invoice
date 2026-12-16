@@ -22,6 +22,32 @@ function setup(){
  return {run:s=>vm.runInContext(s,context),elements};
 }
 const queryForm=(scenario)=>"({dataset:{bank:'yes'},values:{bankId:'B1',companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000008',scenario:"+JSON.stringify(scenario)+"}})";
+test('V0.7 adopts a light enterprise-console shell without changing the four business menus',()=>{
+ assert.ok(html.includes('<div class="topbar">'));
+ assert.ok(html.includes('<div class="top-brand">'));
+ assert.ok(html.includes('<div class="breadcrumb">'));
+ assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
+ assert.ok(html.includes('<span class="role-chip">'));
+ assert.ok(html.includes('V0.7 · 独立演示环境'));
+ assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
+ assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
+ assert.ok(!html.includes('<header>'),'legacy header layout is removed');
+ const {run,elements}=setup();
+ run("go('banklog')");
+ assert.equal(elements['role-label'].textContent,'银行业务人员');
+ run("go('supplierlog')");
+ assert.equal(elements['role-label'].textContent,'内部运营人员');
+ assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,4);
+});
+test('V0.7 log pages preserve shared filter and export layout',()=>{
+ const {run,elements}=setup();
+ run("go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters"'));
+ assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
+ run("go('supplierlog')");
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters"'));
+ assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
+});
 test('four menu pages render; standalone exception management is removed',()=>{
  const {run,elements}=setup();
  assert.ok(elements.page.innerHTML.includes('发票查询'));

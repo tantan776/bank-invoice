@@ -96,6 +96,16 @@ test('V0.9 removes explanatory note banners while retaining page content',()=>{
  run("go('settings')");
  assert.ok(elements.page.innerHTML.includes('供应商管理'));
 });
+test('V0.9 gives all query forms a subtle framed filter container',()=>{
+ assert.ok(html.includes('.filters{padding:12px 14px;background:#f7f9fc;border:1px solid #e5eaf2;border-radius:10px;'));
+ assert.ok(html.includes('.filters input,.filters select{background:#fff}'));
+ assert.ok(html.includes('@media(max-width:700px){.filters{padding:10px}}'));
+ const {run,elements}=setup();
+ for(const page of ['invoice','banklog','supplierlog']){
+  run('go('+JSON.stringify(page)+')');
+  assert.ok(elements.page.innerHTML.includes('class="filters ' )||elements.page.innerHTML.includes('class="filters"'),page+' should retain its query form');
+ }
+});
 test('four menu pages render; standalone exception management is removed',()=>{
  const {run,elements}=setup();
  assert.ok(elements.page.innerHTML.includes('发票查询'));

@@ -394,7 +394,7 @@ function settings(){
   headers=['供应商名称','接口地址','鉴权方式','凭证状态','状态','操作'];
   rows=state.suppliers.map(x=>[esc(x.name),esc(x.baseUrl+x.endpoint),esc(x.authMethod),esc(x.credentialStatus||'演示占位（未接真实鉴权）'),enabled(x),ops(x)]);
  }
- return heading('接入管理','维护银行 appKey 与银行身份的映射关系，以及供应商接口配置')+'<section class="panel"><div class="tabs">'+[['banks','银行管理'],['suppliers','供应商管理']].map(([k,n])=>'<button data-action="tab" data-id="'+k+'" class="'+(tab===k?'selected':'')+'">'+n+'</button>').join('')+'</div><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'<div class="note" style="margin-top:14px">正式环境由服务端校验银行请求的 appKey、timestamp、nonce、sign，并通过 appKey 映射到银行记录；平台调用供应商时使用另一套独立 appKey/Secret。两套凭证不得混用，Secret 仅保存在服务端安全配置中，不在浏览器展示或存储。本原型仅演示配置关系，不执行真实鉴权。</div></section>';
+ return heading('接入管理','维护银行 appKey 与银行身份的映射关系，以及供应商接口配置')+'<section class="panel"><div class="tabs">'+[['banks','银行管理'],['suppliers','供应商管理']].map(([k,n])=>'<button data-action="tab" data-id="'+k+'" class="'+(tab===k?'selected':'')+'">'+n+'</button>').join('')+'</div><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>';
 }
 function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
 function kv(obj){return '<dl class="kv">'+Object.entries(obj).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}

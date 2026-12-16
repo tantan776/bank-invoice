@@ -206,7 +206,7 @@ test('supplier call records follow supplier API fields and separate HTTP from bu
 test('bank and supplier log pages share the filter layout and expose role-appropriate CSV exports',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- assert.ok(elements.page.innerHTML.includes('class="filters log-filters"'));
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
  assert.ok(elements.page.innerHTML.includes('导出当前筛选结果'));
  assert.equal(JSON.stringify(run('bankExportRows(shown)')),JSON.stringify([
@@ -214,7 +214,7 @@ test('bank and supplier log pages share the filter layout and expose role-approp
   ['2026-12-16 10:20:00',1,1,'成功']
  ]));
  run("go('supplierlog')");
- assert.ok(elements.page.innerHTML.includes('class="filters log-filters"'));
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
  assert.ok(elements.page.innerHTML.includes('响应 code'));
  assert.ok(elements.page.innerHTML.includes('响应 msg'));

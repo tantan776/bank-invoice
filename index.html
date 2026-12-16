@@ -180,7 +180,7 @@ td,th{padding:16px 14px}
  <div class="top-brand"><div class="logo">票</div><div><strong>发票服务管理平台</strong><small>INVOICE SERVICE</small></div></div>
  <div class="top-meta"><span class="demo">模拟数据</span><span class="role-chip"><span class="role-dot"></span><span id="role-label">内部运营人员</span></span></div>
 </div>
-<aside><div class="nav-label">业务前台</div><nav id="nav"></nav><div class="nav-footer">V1.0 · 独立演示环境<br>预留 VFS 集成能力</div></aside>
+<aside><div class="nav-label">业务前台</div><nav id="nav"></nav><div class="nav-footer">V1.1 · 独立演示环境<br>预留 VFS 集成能力</div></aside>
 <main><div class="breadcrumb"><span>业务前台</span><span class="crumb-sep">/</span><span>发票服务</span><span class="crumb-sep">/</span><strong id="crumb">发票查询</strong></div><div class="wrap" id="page"></div></main>
 <dialog id="dialog"><div class="dialog-head"><strong id="dialog-title"></strong><button class="btn" data-action="close" aria-label="关闭">关闭</button></div><div class="dialog-body" id="dialog-body"></div></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
@@ -273,12 +273,12 @@ function requestVinText(x){return requestGroups(x).flatMap(g=>Array.isArray(g.vi
 function requestGroupCount(x){return requestGroups(x).length}
 function requestVinCount(x){return requestGroups(x).reduce((n,g)=>n+(Array.isArray(g.vinList)?g.vinList.length:0),0)}
 function bankResult(x){
- if(x.response&&typeof x.response==='object'&&Number.isFinite(Number(x.response.code)))return Number(x.response.code)===200?'成功':'失败';
  const raw=x.httpStatus??x.http;
- const http=Number(raw);
- return raw!==undefined&&raw!==null&&Number.isFinite(http)&&http!==200?'传输失败':'未生成响应';
+ if(raw!==undefined&&raw!==null&&Number.isFinite(Number(raw))&&Number(raw)!==200)return '失败';
+ if(x.response&&typeof x.response==='object'&&Number.isFinite(Number(x.response.code)))return Number(x.response.code)===200?'成功':'失败';
+ return '失败';
 }
-function bankDisplayResult(x){const result=bankResult(x);return result==='传输失败'?'失败':result==='未生成响应'?'暂未返回结果':result}
+function bankDisplayResult(x){return bankResult(x)}
 function supplierResult(x){
  if(x.response&&typeof x.response==='object'&&Number.isFinite(Number(x.response.code)))return Number(x.response.code)===200?'成功':'失败';
  const raw=x.httpStatus;
@@ -297,7 +297,7 @@ function supplierHttpStatus(x){
 }
 function banklog(){
  const rows=pagination(state.banklogs.filter(x=>eq(bankDisplayResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&match(x.time,'time')));
- return heading('银行查询记录','查看本机构发起的发票查询记录及平台返回结果')+'<section class="panel">'+filterForm(select('status','查询结果',['成功','失败','暂未返回结果'])+input('company','企业名称 / 税号')+input('vin','VIN')+input('time','查询日期','YYYY-MM-DD'),'log-filters bank-filters')+logExportToolbar('export-bank')+table(['查询时间','涉及企业数','VIN 总数','查询结果','操作'],rows.map(x=>[esc(x.time),requestGroupCount(x),requestVinCount(x),badge(bankDisplayResult(x)),btn('详情','bank-detail',x.id,'link')]))+footer()+'</section>';
+ return heading('银行查询记录','查看本机构发起的发票查询记录及平台返回结果')+'<section class="panel">'+filterForm(select('status','查询结果',['成功','失败'])+input('company','企业名称 / 税号')+input('vin','VIN')+input('time','查询日期','YYYY-MM-DD'),'log-filters bank-filters')+logExportToolbar('export-bank')+table(['查询时间','涉及企业数','VIN 总数','查询结果','操作'],rows.map(x=>[esc(x.time),requestGroupCount(x),requestVinCount(x),badge(bankDisplayResult(x)),btn('详情','bank-detail',x.id,'link')]))+footer()+'</section>';
 }
 function supplierlog(){
  const rows=pagination(state.supplierlogs.filter(x=>eq(supplierResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&match(String(x.response?.code??''),'code')&&match(x.time,'time')));

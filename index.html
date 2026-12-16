@@ -364,7 +364,23 @@ function detail(type,key){
   modal('供应商调用详情',kv({'平台调用时间':x.time,'供应商名称':x.supplier||config.name||'—','接口名称':x.type||'获取企业 VIN 状态','请求方式':'POST','接口地址':endpoint,'响应 msg':response?.msg??'—','调用结果':supplierResult(x)})+requestSection+responseSection+tech);
  }
 }
-function queryForm(bank){const intro=bank?'模拟银行 API 请求：平台接收银行请求后调用供应商，并分别生成银行查询记录与供应商调用记录；不会发送真实网络请求。':'手动查询：平台将模拟调用供应商 POST /api/v1/data/vin；成功后更新发票档案并新增供应商调用记录，不生成银行查询记录。当前为演示数据，不会发送真实网络请求。';modal(bank?'模拟银行 API 请求':'手动发起查询','<div class="note">'+intro+'</div><form id="query-form" data-bank="'+(bank?'yes':'no')+'"><div class="fields">'+(bank?'<label>银行<select name="bankId" required>'+state.banks.filter(x=>x.enabled).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'')+'<label>企业名称<input name="companyName" placeholder="输入企业名称" required></label><label>纳税人识别号<input name="taxNumber" placeholder="15、18或20位税号" required></label><label class="wide">VIN 列表（支持批量，每行一条，也可用逗号或分号分隔）<textarea name="vins" placeholder="TEST0000000000008&#10;TEST0000000000009" required></textarea></label><label class="wide">模拟供应商返回场景<select name="scenario"><option value="今日已同步更新">今日已同步更新（成功）</option><option value="今日未授权，展示为历史数据">今日未授权，展示为历史数据（成功返回历史数据）</option><option value="403">403 身份校验失败</option><option value="401">401 未开通接口权限</option><option value="402">402 接口访问次数已达上限</option></select></label></div><button type="submit" class="btn primary">'+(bank?'提交模拟请求':'确认查询并调用供应商')+'</button></form>')
+function queryForm(bank){
+ const intro=bank?'模拟银行 API 请求：平台接收银行请求后调用供应商，并分别生成银行查询记录与供应商调用记录；不会发送真实网络请求。':'手动查询：平台将模拟调用供应商 POST /api/v1/data/vin；成功后更新发票档案并新增供应商调用记录，不生成银行查询记录。当前为演示数据，不会发送真实网络请求。';
+ const bankField=bank?'<label>银行<select name="bankId" required>'+state.banks.filter(x=>x.enabled).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
+ const submitLabel=bank?'提交模拟请求':'确认查询并调用供应商';
+ const body='<div class="note">'+intro+'</div>'
+  +'<form id="query-form" data-bank="'+(bank?'yes':'no')+'">'
+  +'<div class="fields">'+bankField
+  +'<label>企业名称<input name="companyName" placeholder="输入企业名称" required></label>'
+  +'<label>纳税人识别号<input name="taxNumber" placeholder="15、18或20位税号" required></label>'
+  +'<label class="wide">VIN 列表（支持批量，每行一条，也可用逗号或分号分隔）<textarea name="vins" placeholder="TEST0000000000008&#10;TEST0000000000009" required></textarea></label>'
+  +'<label class="wide">模拟供应商返回场景<select name="scenario">'
+  +'<option value="今日已同步更新">今日已同步更新（成功）</option>'
+  +'<option value="今日未授权，展示为历史数据">今日未授权，展示为历史数据（成功返回历史数据）</option>'
+  +'<option value="403">403 身份校验失败</option><option value="401">401 未开通接口权限</option><option value="402">402 接口访问次数已达上限</option>'
+  +'</select></label></div><button type="submit" class="btn primary">'+submitLabel+'</button></form>';
+ modal(bank?'模拟银行 API 请求':'手动发起查询',body);
+}
 function submitQuery(form){
  const f=new FormData(form);
  const companyName=String(f.get('companyName')||'').trim();

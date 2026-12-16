@@ -28,7 +28,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V1.1 · 独立演示环境'));
+ assert.ok(html.includes('V1.2 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -212,11 +212,34 @@ test('bank-facing query records hide technical columns and show business-readabl
  assert.ok(!elements.page.innerHTML.includes('耗时'));
  run("detail('bank','RQ-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['请求企业及车辆','返回发票信息','技术排查信息','X-Request-ID','HTTP 状态','响应 code','企业名称','VIN 列表','涉及企业数','发票种类','发票状态','开票日期'])assert.ok(body.includes(field),field);
+ for(const field of ['请求企业及车辆','返回发票信息','技术排查信息（请求与响应报文）','请求 Body（JSON）','响应 Body（JSON）','companyName','taxNumber','vinList','code','msg','企业名称','VIN 列表','发票种类','发票状态','开票日期'])assert.ok(body.includes(field),field);
+  for(const hidden of ['X-Request-ID','HTTP 状态','涉及企业数'])assert.ok(!body.includes(hidden),hidden);
  assert.ok(!body.includes('api/plain/v1/data/vin'));
  assert.ok(!body.includes('Content-Type'));
  assert.ok(!body.includes('关联供应商调用'));
  assert.ok(!body.includes('供应商 lockIn'));
+});
+test('bank query supports inclusive date range and lists enterprise names',()=>{
+ const {run,elements}=setup();
+ run("state.banklogs[0].time='2026-12-17 08:00:00';filters={startDate:'2026-12-16',endDate:'2026-12-16'};render()");
+ assert.equal(run('shown.length'),1,'date range includes matching end date and excludes later date');
+ assert.ok(elements.page.innerHTML.includes('开始日期'));
+ assert.ok(elements.page.innerHTML.includes('结束日期'));
+ assert.ok(elements.page.innerHTML.includes('type="date"'));
+ assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司'));
+ assert.ok(elements.page.innerHTML.includes('<th>企业名称</th>'));
+ run("state.banklogs[1].request.push({companyName:'第三家示例企业',taxNumber:'91360100MA1DEMO003',vinList:['TEST0000000000009']});filters={};render()");
+ assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司、第三家示例企业'));
+});
+test('bank detail exposes request and response JSON bodies, not standalone trace fields',()=>{
+ const {run,elements}=setup();
+ run("detail('bank','RQ-001')");
+ const body=elements['dialog-body'].innerHTML;
+ assert.ok(body.includes('请求 Body（JSON）'));
+ assert.ok(body.includes('响应 Body（JSON）'));
+ assert.ok(body.includes('"companyName"'));
+ assert.ok(body.includes('"code": 200'));
+ for(const hidden of ['HTTP 状态','响应 code</dt>','X-Request-ID'])assert.ok(!body.includes(hidden),hidden);
 });
 test('bank-facing status labels avoid exposing transport-level terminology',()=>{
  const {run,elements}=setup();
@@ -270,8 +293,8 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
  assert.ok(elements.page.innerHTML.includes('导出当前筛选结果'));
  assert.equal(JSON.stringify(run('bankExportRows(shown)')),JSON.stringify([
-  ['2026-12-16 10:15:00',1,2,'成功'],
-  ['2026-12-16 10:20:00',1,1,'成功']
+  ['2026-12-16 10:15:00','示例汽车销售有限公司',2,'成功'],
+  ['2026-12-16 10:20:00','示例汽车贸易有限公司',1,'成功']
  ]));
  run("go('supplierlog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));

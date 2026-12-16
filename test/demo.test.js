@@ -254,7 +254,7 @@ test('supplier 2001 response is recorded in the supplier log without a separate 
  const {run}=setup();
  run('submitQuery('+queryForm('2001')+')');
  assert.equal(run('state.supplierlogs[0].httpStatus'),200);
- assert.equal(run('state.supplierlogs[0].response.code'),403);
+ assert.equal(run('state.supplierlogs[0].response.code'),2001);
  assert.equal(run('state.supplierlogs[0].response.msg'),'身份校验失败');
  assert.equal(run('supplierResult(state.supplierlogs[0])'),'失败');
  assert.equal(run("state.supplierlogs[0].response.code"),2001);

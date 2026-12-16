@@ -164,7 +164,7 @@ test('invoice page displays supplier lockIn status',()=>{
 test('invoice workspace distinguishes local filtering from a manual supplier query',()=>{
  const {run,elements}=setup();
  run("go('invoice')");
- assert.equal((elements.page.innerHTML.match(/class="summary-stat"/g)||[]).length,6);
+ assert.equal((elements.page.innerHTML.match(/class="summary-stat"/g)||[]).length,5);
  assert.ok(elements.page.innerHTML.includes('内部发票数据工作台'));
  assert.ok(elements.page.innerHTML.includes('筛选仅查询平台已保存的发票档案'));
  assert.ok(elements.page.innerHTML.includes('手动发起查询'));

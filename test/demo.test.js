@@ -104,19 +104,30 @@ test('401 and 402 are represented as supplier interface errors',()=>{
 test('bank-facing query records hide technical columns and show business-readable detail',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- for(const label of ['平台接收时间','企业组数','VIN 总数','查询结果','导出 CSV'])assert.ok(elements.page.innerHTML.includes(label),label);
- for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
+ for(const label of ['查询时间','涉及企业数','VIN 总数','查询结果','导出 CSV'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
  assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));
  assert.ok(!elements.page.innerHTML.includes('接入银行'));
  assert.ok(!elements.page.innerHTML.includes('耗时'));
  run("detail('bank','RQ-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['请求企业及车辆','返回发票信息','技术排查信息','X-Request-ID','HTTP 状态','响应 code','企业名称','VIN 列表','发票种类','发票状态','开票日期'])assert.ok(body.includes(field),field);
+ for(const field of ['请求企业及车辆','返回发票信息','技术排查信息','X-Request-ID','HTTP 状态','响应 code','企业名称','VIN 列表','涉及企业数','发票种类','发票状态','开票日期'])assert.ok(body.includes(field),field);
  assert.ok(!body.includes('api/plain/v1/data/vin'));
  assert.ok(!body.includes('Content-Type'));
  assert.ok(!body.includes('关联供应商调用'));
  assert.ok(!body.includes('供应商 lockIn'));
+});
+test('bank-facing status labels avoid exposing transport-level terminology',()=>{
+ const {run,elements}=setup();
+ run("state.banklogs[0].response=null;state.banklogs[0].httpStatus=502;go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('失败'));
+ assert.ok(!elements.page.innerHTML.includes('传输失败'));
+ assert.ok(!elements.page.innerHTML.includes('未生成响应'));
+ assert.equal(run("bankDisplayResult(state.banklogs[0])"),'失败');
+ run("state.banklogs[0].httpStatus=null;go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('暂未返回结果'));
+ assert.equal(run("bankDisplayResult(state.banklogs[0])"),'暂未返回结果');
 });
 test('bank business result is determined by response code, not HTTP 200',()=>{
  const {run,elements}=setup();
@@ -124,6 +135,7 @@ test('bank business result is determined by response code, not HTTP 200',()=>{
  assert.ok(!elements.page.innerHTML.includes('3001'),'business-facing table hides technical response code');
  assert.ok(elements.page.innerHTML.includes('失败'));
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
+ assert.equal(run("bankDisplayResult(state.banklogs[0])"),'失败');
  run("detail('bank','RQ-001')");
  assert.ok(elements['dialog-body'].innerHTML.includes('3001'),'technical response code remains available in details');
 });

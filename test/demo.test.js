@@ -34,6 +34,7 @@ test('five menu pages render; overview is removed and invoice is the landing pag
  run("go('overview')");
  assert.ok(elements.page.innerHTML.includes('发票查询'),'unknown old overview route falls back to invoice');
  assert.ok(!elements.page.innerHTML.includes('企业管理'));
+ run("go('settings')");
  assert.ok(elements.page.innerHTML.includes('供应商管理'));
 });
 test('invoice page contains six compact overview metric cards in one desktop row',()=>{

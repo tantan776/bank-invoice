@@ -153,7 +153,7 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
  assert.ok(elements.page.innerHTML.includes('响应 code'));
  assert.ok(elements.page.innerHTML.includes('响应 msg'));
- assert.ok(elements.page.innerHTML.includes('内部运营人员'));
+ assert.equal(elements['role-label'].textContent,'内部运营人员');
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
  assert.equal(rows.length,5);
  assert.deepEqual(rows[0],['2026-12-16 10:15:01','获取企业 VIN 状态',200,1,2,200,'操作成功','成功']);

@@ -119,18 +119,62 @@ pre{background:#f7f9fc;border:1px solid var(--line);border-radius:7px}
  .filters,.filters.log-filters{grid-template-columns:1fr}
  .filters .filter-actions,.filters.log-filters .filter-actions{grid-column:auto}
 }
+/* V0.8 refinement: compact filter rows, consistent controls and line icons */
+:root{--blue:#2f5fe3}
+aside{background:#fff;color:var(--ink);border-right:1px solid var(--line)}
+.nav-label{color:#8a95a4;font-size:12px;letter-spacing:.2px;padding:0 13px 13px}
+nav{gap:5px}
+nav button{min-height:44px;padding:10px 13px;gap:12px;border:1px solid transparent;border-radius:8px;color:#4d5a6c;font-size:14px;font-weight:500}
+nav button.active{background:#eaf1ff;color:#2f5fe3;border-color:#d7e3ff;font-weight:650}
+nav button:hover{background:#f4f7ff;color:#2f5fe3}
+.nav-icon{width:22px;height:22px;flex:0 0 22px;display:inline-flex;align-items:center;justify-content:center;color:inherit}
+.nav-icon .menu-svg{display:block;width:20px;height:20px}
+.btn{border-radius:7px;font-size:13px;min-height:36px;padding:7px 14px}
+.primary{background:#2f5fe3;border-color:#2f5fe3;box-shadow:0 2px 5px #2f5fe326}
+.primary:hover{background:#254fc8;border-color:#254fc8}
+.filters{display:grid;grid-template-columns:repeat(5,minmax(0,1fr)) auto;align-items:end;gap:10px 12px;flex-wrap:initial;margin-bottom:16px}
+.filters.bank-filters{grid-template-columns:repeat(4,minmax(0,1fr)) auto}
+.filters.supplier-filters{grid-template-columns:repeat(5,minmax(0,1fr)) auto}
+.filters label{display:flex;flex-direction:column;min-width:0;gap:5px;color:#58677a;font-size:12px}
+.filters input,.filters select{width:100%;min-width:0;height:36px;padding:7px 10px;border-color:#dce2eb;border-radius:6px;font-size:12px}
+.filters .filter-actions{display:flex;align-items:center;gap:8px;white-space:nowrap;grid-column:auto;justify-self:stretch}
+.filters.log-filters{display:grid;align-items:end;gap:10px 12px;margin-bottom:15px}
+.filters.log-filters .filter-actions{justify-self:stretch;align-self:end}
+@media(max-width:1250px) and (min-width:701px){
+ .filters,.filters.bank-filters,.filters.supplier-filters,.filters.log-filters{grid-template-columns:repeat(3,minmax(0,1fr))}
+ .filters .filter-actions,.filters.log-filters .filter-actions{grid-column:1/-1;justify-self:end}
+}
+@media(max-width:700px){
+ nav button{font-size:11px}
+ .nav-icon{width:auto;height:19px;flex:0 0 auto}
+ .nav-icon .menu-svg{width:18px;height:18px}
+ .filters,.filters.bank-filters,.filters.supplier-filters,.filters.log-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .filters .filter-actions,.filters.log-filters .filter-actions{grid-column:1/-1;justify-self:stretch}
+ .filters .filter-actions .btn,.filters.log-filters .filter-actions .btn{flex:1}
+}
+@media(max-width:390px){
+ .filters,.filters.bank-filters,.filters.supplier-filters,.filters.log-filters{grid-template-columns:1fr}
+ .filters .filter-actions,.filters.log-filters .filter-actions{grid-column:auto}
+}
 </style></head>
 <body>
 <div class="topbar">
  <div class="top-brand"><div class="logo">票</div><div><strong>发票服务管理平台</strong><small>INVOICE SERVICE</small></div></div>
  <div class="top-meta"><span class="demo">模拟数据</span><span class="role-chip"><span class="role-dot"></span><span id="role-label">内部运营人员</span></span></div>
 </div>
-<aside><div class="nav-label">业务前台</div><nav id="nav"></nav><div class="nav-footer">V0.7 · 独立演示环境<br>预留 VFS 集成能力</div></aside>
+<aside><div class="nav-label">业务前台</div><nav id="nav"></nav><div class="nav-footer">V0.8 · 独立演示环境<br>预留 VFS 集成能力</div></aside>
 <main><div class="breadcrumb"><span>业务前台</span><span class="crumb-sep">/</span><span>发票服务</span><span class="crumb-sep">/</span><strong id="crumb">发票查询</strong></div><div class="wrap" id="page"></div></main>
 <dialog id="dialog"><div class="dialog-head"><strong id="dialog-title"></strong><button class="btn" data-action="close" aria-label="关闭">关闭</button></div><div class="dialog-body" id="dialog-body"></div></dialog><div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 'use strict';
-const MENU=[['invoice','⌕','发票查询'],['banklog','▤','银行查询记录'],['supplierlog','⇄','供应商调用记录'],['settings','⚙','接入管理']];
+const iconSvg=paths=>'<svg class="menu-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+paths+'</svg>';
+const ICONS={
+ invoice:iconSvg('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h6"/><path d="M14 2v6h6"/><path d="M14 2l6 6"/><path d="M8 13h5"/><path d="M8 17h3"/><circle cx="17" cy="17" r="3"/><path d="m19.2 19.2 2 2"/>'),
+ banklog:iconSvg('<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1"/><path d="M9 10h6M9 14h6M9 18h3"/>'),
+ supplierlog:iconSvg('<path d="M7 7h13l-3-3"/><path d="m20 7-3 3"/><path d="M17 17H4l3 3"/><path d="m4 17 3-3"/>'),
+ settings:iconSvg('<circle cx="12" cy="12" r="3"/><path d="m19.4 15 .1.1 1.1.9-1.5 2.6-1.3-.5a7.8 7.8 0 0 1-1.5.9l-.2 1.4h-3l-.2-1.4a7.8 7.8 0 0 1-1.5-.9l-1.3.5-1.5-2.6 1.1-.9a7.3 7.3 0 0 1 0-1.8l-1.1-.9 1.5-2.6 1.3.5a7.8 7.8 0 0 1 1.5-.9l.2-1.4h3l.2 1.4a7.8 7.8 0 0 1 1.5.9l1.3-.5 1.5 2.6-1.1.9a7.3 7.3 0 0 1 0 1.8Z"/>')
+};
+const MENU=[['invoice',ICONS.invoice,'发票查询'],['banklog',ICONS.banklog,'银行查询记录'],['supplierlog',ICONS.supplierlog,'供应商调用记录'],['settings',ICONS.settings,'接入管理']];
 const KEY='bank-invoice-demo-v3';
 const $=id=>document.getElementById(id);
 const esc=v=>String(v??'—').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -181,7 +225,7 @@ function table(headers,rows){return '<div class="table-wrap"><table><thead><tr>'
 function input(n,label,placeholder=''){return '<label>'+label+'<input name="'+n+'" placeholder="'+placeholder+'" value="'+esc(filters[n]||'')+'"></label>'}
 function select(n,label,options){return '<label>'+label+'<select name="'+n+'"><option value="">全部</option>'+options.map(v=>'<option '+(filters[n]===v?'selected':'')+' value="'+esc(v)+'">'+esc(v)+'</option>').join('')+'</select></label>'}
 function filterForm(fields,variant=''){return '<form class="filters '+variant+'" id="filters">'+fields+'<div class="filter-actions"><button class="btn primary" type="submit">查询</button>'+btn('重置','reset-filter')+'</div></form>'}
-function logExportToolbar(action){return '<div class="log-export-toolbar"><span>共 '+shown.length+' 条记录 · 导出当前筛选结果</span><div class="space"></div>'+btn('导出 CSV',action,'','btn')+'</div>'}
+function logExportToolbar(action){return '<div class="log-export-toolbar"><span>共 '+shown.length+' 条记录 · 导出当前筛选结果</span><div class="space"></div>'+btn('导出',action,'','btn')+'</div>'}
 function match(v,k){return !filters[k]||String(v).toUpperCase().includes(filters[k].trim().toUpperCase())}
 function eq(v,k){return !filters[k]||v===filters[k]}
 function pagination(rows){shown=rows;offset=Math.min(offset,Math.max(0,Math.ceil(rows.length/10)-1));return rows.slice(offset*10,offset*10+10)}
@@ -235,11 +279,11 @@ function supplierHttpStatus(x){
 }
 function banklog(){
  const rows=pagination(state.banklogs.filter(x=>eq(bankDisplayResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&match(x.time,'time')));
- return heading('银行查询记录','查看本机构发起的发票查询记录及平台返回结果')+'<div class="note">银行侧查询视图：重点展示查询时间、企业及车辆数量和查询结果。接口排查信息收纳在详情中。</div><section class="panel">'+filterForm(select('status','查询结果',['成功','失败','暂未返回结果'])+input('company','企业名称 / 税号')+input('vin','VIN')+input('time','查询日期','YYYY-MM-DD'),'log-filters')+logExportToolbar('export-bank')+table(['查询时间','涉及企业数','VIN 总数','查询结果','操作'],rows.map(x=>[esc(x.time),requestGroupCount(x),requestVinCount(x),badge(bankDisplayResult(x)),btn('详情','bank-detail',x.id,'link')]))+footer()+'</section>';
+ return heading('银行查询记录','查看本机构发起的发票查询记录及平台返回结果')+'<div class="note">银行侧查询视图：重点展示查询时间、企业及车辆数量和查询结果。接口排查信息收纳在详情中。</div><section class="panel">'+filterForm(select('status','查询结果',['成功','失败','暂未返回结果'])+input('company','企业名称 / 税号')+input('vin','VIN')+input('time','查询日期','YYYY-MM-DD'),'log-filters bank-filters')+logExportToolbar('export-bank')+table(['查询时间','涉及企业数','VIN 总数','查询结果','操作'],rows.map(x=>[esc(x.time),requestGroupCount(x),requestVinCount(x),badge(bankDisplayResult(x)),btn('详情','bank-detail',x.id,'link')]))+footer()+'</section>';
 }
 function supplierlog(){
  const rows=pagination(state.supplierlogs.filter(x=>eq(supplierResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&match(String(x.response?.code??''),'code')&&match(x.time,'time')));
- return heading('供应商调用记录','内部核查平台向供应商发起的 VIN 状态查询及原始响应')+'<div class="note">内部运维视图：保留 HTTP 状态、供应商响应 code/msg 和原始报文，便于区分传输异常与供应商业务错误。</div><section class="panel">'+filterForm(select('status','调用结果',['成功','失败','传输失败','未取得响应'])+input('company','企业名称 / 税号')+input('vin','VIN')+input('time','平台调用日期','YYYY-MM-DD')+input('code','响应 code'),'log-filters')+logExportToolbar('export-supplier')+table(['平台调用时间','接口名称','HTTP 状态','企业组数','VIN 总数','响应 code','响应 msg','调用结果','操作'],rows.map(x=>[esc(x.time),esc(x.type||'获取企业 VIN 状态'),esc(supplierHttpStatus(x)),requestGroupCount(x),requestVinCount(x),esc(x.response?.code??'—'),esc(x.response?.msg??'—'),badge(supplierResult(x)),btn('详情','supplier-detail',x.id,'link')]))+footer()+'</section>';
+ return heading('供应商调用记录','内部核查平台向供应商发起的 VIN 状态查询及原始响应')+'<div class="note">内部运维视图：保留 HTTP 状态、供应商响应 code/msg 和原始报文，便于区分传输异常与供应商业务错误。</div><section class="panel">'+filterForm(select('status','调用结果',['成功','失败','传输失败','未取得响应'])+input('company','企业名称 / 税号')+input('vin','VIN')+input('time','平台调用日期','YYYY-MM-DD')+input('code','响应 code'),'log-filters supplier-filters')+logExportToolbar('export-supplier')+table(['平台调用时间','接口名称','HTTP 状态','企业组数','VIN 总数','响应 code','响应 msg','调用结果','操作'],rows.map(x=>[esc(x.time),esc(x.type||'获取企业 VIN 状态'),esc(supplierHttpStatus(x)),requestGroupCount(x),requestVinCount(x),esc(x.response?.code??'—'),esc(x.response?.msg??'—'),badge(supplierResult(x)),btn('详情','supplier-detail',x.id,'link')]))+footer()+'</section>';
 }
 function settings(){let headers,rows;const enabled=x=>badge(x.enabled?'已启用':'已停用');const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link');
 if(tab==='banks'){headers=['银行名称','接口版本','状态','操作'];rows=state.banks.map(x=>[esc(x.name),esc(x.version),enabled(x),ops(x)])}

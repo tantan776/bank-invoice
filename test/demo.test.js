@@ -28,7 +28,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V1.5 · 独立演示环境'));
+ assert.ok(html.includes('V1.6 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -204,7 +204,9 @@ test('401 and 402 are represented as supplier interface errors',()=>{
 test('bank-facing query records hide technical columns and show business-readable detail',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- for(const label of ['查询时间','企业名称','税号','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const label of ['查询时间','所属银行','企业名称','税号','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
+ assert.ok(elements.page.innerHTML.includes('<th>所属银行</th>'));
+ assert.ok(elements.page.innerHTML.includes('九江银行'));
  for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应','暂未返回结果'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
  assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));
@@ -312,11 +314,11 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
  assert.ok(elements.page.innerHTML.includes('导出当前筛选结果'));
  assert.equal(JSON.stringify(run('bankExportRows(shown)')),JSON.stringify([
-  ['2026-12-16 10:15:00','示例汽车销售有限公司','91360100MA1DEMO001',2,'成功'],
-  ['2026-12-16 10:20:00','示例汽车贸易有限公司','91360100MA1DEMO002',1,'成功'],
-  ['2026-12-15 09:40:00','示例汽车销售有限公司','91360100MA1DEMO001',1,'失败'],
-  ['2026-12-15 09:45:00','示例汽车贸易有限公司','91360100MA1DEMO002',1,'失败'],
-  ['2026-12-15 09:50:00','示例汽车销售有限公司','91360100MA1DEMO001',2,'失败']
+  ['2026-12-16 10:15:00','九江银行','示例汽车销售有限公司','91360100MA1DEMO001',2,'成功'],
+  ['2026-12-16 10:20:00','九江银行','示例汽车贸易有限公司','91360100MA1DEMO002',1,'成功'],
+  ['2026-12-15 09:40:00','九江银行','示例汽车销售有限公司','91360100MA1DEMO001',1,'失败'],
+  ['2026-12-15 09:45:00','九江银行','示例汽车贸易有限公司','91360100MA1DEMO002',1,'失败'],
+  ['2026-12-15 09:50:00','九江银行','示例汽车销售有限公司','91360100MA1DEMO001',2,'失败']
  ]));
  run("go('supplierlog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));

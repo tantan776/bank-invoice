@@ -28,7 +28,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V0.9 · 独立演示环境'));
+ assert.ok(html.includes('V1.0 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -105,6 +105,22 @@ test('V0.9 gives all query forms a subtle framed filter container',()=>{
   run('go('+JSON.stringify(page)+')');
   assert.ok(elements.page.innerHTML.includes('class="filters ' )||elements.page.innerHTML.includes('class="filters"'),page+' should retain its query form');
  }
+});
+test('V1.0 improves list typography and row spacing to match the supplied reference',()=>{
+ assert.ok(html.includes('th{font-size:14px;line-height:1.4;font-weight:650'));
+ assert.ok(html.includes('td{font-size:16px;line-height:1.5'));
+ assert.ok(html.includes('td,th{padding:16px 14px}'));
+ assert.ok(html.includes('.pill{font-size:14px;line-height:1.4;font-weight:600'));
+ assert.ok(html.includes('@media(max-width:700px)'));
+ const {run,elements}=setup();
+ run("go('invoice')");
+ assert.ok(elements.page.innerHTML.includes('<strong>示例汽车销售有限公司</strong>'));
+ run("go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('<table>'));
+ run("go('supplierlog')");
+ assert.ok(elements.page.innerHTML.includes('<table>'));
+ run("go('settings')");
+ assert.ok(elements.page.innerHTML.includes('<table>'));
 });
 test('four menu pages render; standalone exception management is removed',()=>{
  const {run,elements}=setup();

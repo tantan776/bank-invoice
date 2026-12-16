@@ -115,7 +115,7 @@ function supplierHttpStatus(x){
 }
 function banklog(){
  const rows=pagination(state.banklogs.filter(x=>eq(bankResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&match(x.time,'time')));
- return heading('银行查询记录','查看本机构发起的发票查询记录及平台返回结果')+'<div class="note">银行侧查询视图：重点展示查询时间、企业及车辆数量和查询结果。HTTP 状态、响应编号等技术排查信息收纳在详情中。</div><section class="panel">'+filterForm(select('status','查询结果',['成功','失败','传输失败','未生成响应'])+input('company','企业名称 / 税号')+input('vin','VIN')+input('time','平台接收日期','YYYY-MM-DD'),'log-filters')+logExportToolbar('export-bank')+table(['平台接收时间','企业组数','VIN 总数','查询结果','操作'],rows.map(x=>[esc(x.time),requestGroupCount(x),requestVinCount(x),badge(bankResult(x)),btn('详情','bank-detail',x.id,'link')]))+footer()+'</section>';
+ return heading('银行查询记录','查看本机构发起的发票查询记录及平台返回结果')+'<div class="note">银行侧查询视图：重点展示查询时间、企业及车辆数量和查询结果。接口排查信息收纳在详情中。</div><section class="panel">'+filterForm(select('status','查询结果',['成功','失败','传输失败','未生成响应'])+input('company','企业名称 / 税号')+input('vin','VIN')+input('time','平台接收日期','YYYY-MM-DD'),'log-filters')+logExportToolbar('export-bank')+table(['平台接收时间','企业组数','VIN 总数','查询结果','操作'],rows.map(x=>[esc(x.time),requestGroupCount(x),requestVinCount(x),badge(bankResult(x)),btn('详情','bank-detail',x.id,'link')]))+footer()+'</section>';
 }
 function supplierlog(){
  const rows=pagination(state.supplierlogs.filter(x=>eq(supplierResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&match(String(x.response?.code??''),'code')&&match(x.time,'time')));

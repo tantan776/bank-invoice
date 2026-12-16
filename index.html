@@ -330,12 +330,12 @@ function detail(type,key){
  if(type==='invoice'){
   modal('车辆发票详情',kv({'VIN':x.vin,'企业名称':x.company,'税号':x.tax,'发票种类':x.type,'发票状态':x.status,'查询结果':x.result,'开票日期':x.date,'供应商授权/同步状态（lockIn）':x.lockIn,'最近记录时间':x.updated,'数据来源':x.source})+'<h3>历史查询快照</h3>'+(x.history.length?json(x.history):'<p class="muted">暂无历史快照</p>'));
  }else if(type==='bank'){
-  const response=x.response&&typeof x.response.code==='number'&&!x.response.supplierError?x.response:null;
+  const response=x.response&&typeof x.response.code==='number'?x.response:null;
   const requestRows=requestGroups(x).map(group=>[esc(group.companyName),esc(group.taxNumber),Array.isArray(group.vinList)?group.vinList.length:0,esc((group.vinList||[]).join('、'))]);
   const requestSection='<details class="business-details" open><summary>请求企业及车辆</summary>'+table(['企业名称','税号','VIN 数量','VIN 列表'],requestRows)+'</details>';
-  const responseSection='<details class="business-details" open><summary>返回发票信息</summary>'+(response?table(['企业名称','税号','授权/同步状态','VIN','发票种类','发票状态','开票日期'],bankResponseRows(x)):'<div class="note">当前记录未取得平台响应，不展示未实际返回的发票信息。</div>')+'</details>';
+  const responseSection='<details class="business-details" open><summary>返回发票信息</summary>'+(response&&Array.isArray(response.data)?table(['企业名称','税号','授权/同步状态','VIN','发票种类','发票状态','开票日期'],bankResponseRows(x)):'<div class="note">本次响应未包含发票明细。</div>')+'</details>';
   const tech='<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary><h3>请求 Body（JSON）</h3>'+json(requestGroups(x))+'<h3>响应 Body（JSON）</h3>'+(x.response?json(x.response):'<p class="muted">未取得平台响应体。</p>')+'</details>';
-  modal('银行查询详情',kv({'查询时间':x.time,'企业名称':bankCompanySummary(x),'VIN 总数':requestVinCount(x),'查询结果':bankDisplayResult(x),'平台返回说明':response?.msg??'暂未取得平台响应'})+requestSection+responseSection+tech+'<div class="note">如需平台协助排查，可将请求与响应报文提供给平台运维。供应商调用失败时，不会推定或补造银行接口响应。</div>');
+  modal('银行查询详情',kv({'查询时间':x.time,'企业名称':bankCompanySummary(x),'VIN 总数':requestVinCount(x),'查询结果':bankDisplayResult(x),'响应 code':response?.code??'—','处理提示信息':response?.msg??'未取得业务响应'})+requestSection+responseSection+tech+'<div class="note">如需平台协助排查，可将请求与响应报文提供给平台运维。</div>');
  }else if(type==='supplier'){
   const endpoint=x.endpoint||(state.suppliers.find(s=>s.name===x.supplier)||{}).baseUrl+(state.suppliers.find(s=>s.name===x.supplier)||{}).endpoint||'https://mhm.lemonstea.com/api/v1/data/vin';
   modal('供应商调用详情',kv({'平台调用时间':x.time,'请求方式':'POST','接口地址':endpoint,'Content-Type':'application/json','字符编码':'UTF-8','HTTP 状态':supplierHttpStatus(x),'响应 code':x.response?.code??'—','响应 msg':x.response?.msg??'—','业务结果':supplierResult(x)})+'<h3>请求 Body（JSON 数组）</h3>'+json(requestGroups(x))+'<h3>响应 Body</h3>'+(x.response?json(x.response):'<p class="muted">未取得供应商响应体。</p>')+'<div class="note">供应商接口文档列明的错误码：403 身份校验失败；401 未开通接口权限；402 该接口访问次数已达上限。错误响应的 HTTP 范围为 4xx/5xx，文档未规定这三个业务 code 必须与 HTTP 状态码相同。</div>');
@@ -384,8 +384,8 @@ function submitQuery(form){
   state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:(supplier.baseUrl||'')+(supplier.endpoint||'/api/v1/data/vin'),type:'获取企业 VIN 状态',httpStatus:status==='成功'?200:null,request,response});
  }
  if(bank){
-  const bankResponse=status==='成功'?response:null;
-  state.banklogs.unshift({id:requestId,bank:bank.name,time,request,httpStatus:bankResponse?200:null,xRequestId:null,response:bankResponse});
+  const bankResponse=status==='成功'?response:{code:3001,msg:'数据查询暂不可用，请稍后重试'};
+  state.banklogs.unshift({id:requestId,bank:bank.name,time,request,httpStatus:200,xRequestId:null,response:bankResponse});
  }
  save();$('dialog').close();render();
  notify(status==='成功'?(lockIn==='今日未授权，展示为历史数据'?'查询成功，返回历史数据':'模拟查询成功'):(supplier?'已记录供应商接口错误：'+msg:'未配置可用供应商，未发起供应商调用'));

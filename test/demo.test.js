@@ -106,7 +106,7 @@ test('bank-facing query records hide technical columns and show business-readabl
  run("go('banklog')");
  for(const label of ['平台接收时间','企业组数','VIN 总数','查询结果','导出 CSV'])assert.ok(elements.page.innerHTML.includes(label),label);
  for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
- assert.ok(elements.page.innerHTML.includes('银行业务人员'));
+ assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));
  assert.ok(!elements.page.innerHTML.includes('接入银行'));
  assert.ok(!elements.page.innerHTML.includes('耗时'));

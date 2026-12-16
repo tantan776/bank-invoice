@@ -405,7 +405,7 @@ test('supplier detail follows bank modal layout but renders supplier API request
  const {run,elements}=setup();
  run("detail('supplier','SL-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['调用来源','银行接口调用','所属银行','九江银行','银行接入配置 ID','供应商名称','接口名称','请求方式','接口地址','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ for(const field of ['调用来源','银行接口调用','所属银行','九江银行','银行接入配置 ID','关联银行请求 ID','供应商名称','接口名称','请求方式','接口地址','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
  for(const hidden of ['Content-Type','字符编码','鉴权方式','HTTP 状态','响应 code'])assert.ok(!body.includes(hidden),hidden);
  assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
  assert.ok(body.includes('<details class="business-details" open><summary>供应商返回数据</summary>'));
@@ -487,6 +487,7 @@ test('new bank API and internal manual queries write different supplier-call sou
  assert.equal(run('state.supplierlogs[0].sourceBankId'),'B1');
  assert.equal(run('state.supplierlogs[0].sourceBankName'),'九江银行');
  assert.equal(run('state.supplierlogs[0].sourceCredentialId'),'B1');
+ assert.equal(run('state.supplierlogs[0].bankRequestId'),run('state.banklogs[0].id'));
  assert.equal(run('state.banklogs[0].bankId'),'B1');
  run('submitQuery('+manualQueryForm('今日已同步更新')+')');
  assert.equal(run('state.supplierlogs[0].sourceType'),'internal_manual');

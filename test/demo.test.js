@@ -92,7 +92,8 @@ test('V0.9 removes explanatory note banners while retaining page content',()=>{
  run("go('banklog')");
  assert.ok(elements.page.innerHTML.includes('查询时间'));
  run("go('supplierlog')");
- assert.ok(elements.page.innerHTML.includes('响应 code'));
+ assert.ok(!elements.page.innerHTML.includes('响应 code'));
+ assert.ok(!elements.page.innerHTML.includes('HTTP 状态'));
  run("go('settings')");
  assert.ok(elements.page.innerHTML.includes('供应商管理'));
 });
@@ -185,7 +186,7 @@ test('supplier 403 response is recorded in the supplier log without a separate e
  assert.equal(run('state.supplierlogs[0].httpStatus'),null);
  assert.equal(run('state.supplierlogs[0].response.code'),403);
  assert.equal(run('state.supplierlogs[0].response.msg'),'身份校验失败');
- assert.equal(run('supplierHttpStatus(state.supplierlogs[0])'),'—');
+ assert.equal(run('supplierResult(state.supplierlogs[0])'),'失败');
  assert.equal(run("state.supplierlogs[0].response.code"),403);
  assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');

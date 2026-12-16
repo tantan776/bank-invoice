@@ -365,19 +365,21 @@ test('bank business result is determined by response code, not HTTP 200',()=>{
  run("detail('bank','RQ-001')");
  assert.ok(elements['dialog-body'].innerHTML.includes('3001'),'technical response code remains available in details');
 });
-test('supplier call records use bank-style filters, a date range, and supplier-specific columns',()=>{
+test('supplier call records omit source while retaining bank, supplier, company and date-range fields',()=>{
  const {run,elements}=setup();
  run("go('supplierlog')");
- for(const label of ['平台调用时间','调用来源','所属银行','供应商名称','企业名称','税号','VIN 总数','响应 msg','调用结果'])assert.ok(elements.page.innerHTML.includes(label),label);
-  for(const hidden of ['接口名称','企业组数'])assert.ok(!elements.page.innerHTML.includes('<th>'+hidden+'</th>'),hidden);
- for(const hidden of ['HTTP 状态','响应 code'])assert.ok(!elements.page.innerHTML.includes(hidden),hidden);
- assert.ok(!elements.page.innerHTML.includes('name="code"'));
- assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
- assert.ok(elements.page.innerHTML.includes('开始日期'));
- assert.ok(elements.page.innerHTML.includes('结束日期'));
- assert.equal((elements.page.innerHTML.match(/type="date"/g)||[]).length,2);
- for(const status of ['成功','失败'])assert.ok(elements.page.innerHTML.includes('value="'+status+'"'));
- for(const hidden of ['传输失败','未取得响应'])assert.ok(!elements.page.innerHTML.includes(hidden),hidden);
+ const page=elements.page.innerHTML;
+ for(const label of ['平台调用时间','所属银行','供应商名称','企业名称','税号','VIN 总数','响应 msg','调用结果'])assert.ok(page.includes(label),label);
+ for(const hidden of ['调用来源','银行接口调用','内部手动查询','接口名称','企业组数'])assert.ok(!page.includes('<th>'+hidden+'</th>')&&!page.includes('label>'+hidden),hidden);
+ for(const hidden of ['HTTP 状态','响应 code'])assert.ok(!page.includes(hidden),hidden);
+ assert.ok(!page.includes('name="code"'));
+ assert.ok(!page.includes('name="sourceType"'));
+ assert.ok(page.includes('class="filters log-filters supplier-filters"'));
+ assert.ok(page.includes('开始日期'));
+ assert.ok(page.includes('结束日期'));
+ assert.equal((page.match(/type="date"/g)||[]).length,2);
+ for(const status of ['成功','失败'])assert.ok(page.includes('value="'+status+'"'));
+ for(const hidden of ['传输失败','未取得响应'])assert.ok(!page.includes(hidden),hidden);
  run("state.supplierlogs[0].time='2026-12-17 08:00:00';filters={startDate:'2026-12-16',endDate:'2026-12-16'};render()");
  assert.equal(run('shown.length'),4,'date range includes start/end dates and excludes later calls');
  run("filters={status:'失败'};render()");
@@ -403,7 +405,9 @@ test('supplier detail follows bank modal layout but renders supplier API request
  const {run,elements}=setup();
  run("detail('supplier','SL-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['调用来源','银行接口调用','所属银行','九江银行','供应商名称','接口名称','请求方式','接口地址','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ for(const field of ['所属银行','九江银行','供应商名称','接口名称','请求方式','接口地址','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ assert.ok(!body.includes('调用来源'));
+ assert.ok(!body.includes('银行接口调用'));
   for(const unavailable of ['银行接入配置 ID','关联银行请求 ID','内部操作人'])assert.ok(!body.includes(unavailable),unavailable);
  for(const hidden of ['Content-Type','字符编码','鉴权方式','HTTP 状态','响应 code'])assert.ok(!body.includes(hidden),hidden);
  assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
@@ -448,8 +452,8 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(elements.page.innerHTML.includes('中企数源'));
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
  assert.equal(rows.length,5);
- assert.deepEqual(rows[0],['2026-12-16 10:15:01','银行接口调用','九江银行','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
- assert.deepEqual(rows[2],['2026-12-16 09:40:00','内部手动查询','—','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','—','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
  run("filters={status:'失败'};render()");
  assert.equal(run('shown.length'),3,'export source follows current filters, not only the current page');
  assert.equal(JSON.parse(JSON.stringify(run('supplierExportRows(shown)'))).length,3);
@@ -466,19 +470,18 @@ test('invoice page removes the three low-value KPI cards and splits daily/cumula
  assert.equal(run('exceptionCallCount()'),6);
  assert.equal(run('exceptionCallCountToday()'),3);
 });
-test('supplier logs distinguish bank API calls from internal manual queries without a bank filter',()=>{
+test('supplier call source metadata remains internal while the page only displays the matched bank',()=>{
  const {run,elements}=setup();
  assert.equal(run("supplierSourceLabel(state.supplierlogs[0])"),'银行接口调用');
  assert.equal(run("supplierSourceBank(state.supplierlogs[0])"),'九江银行');
  assert.equal(run("supplierSourceLabel(state.supplierlogs[2])"),'内部手动查询');
  assert.equal(run("supplierSourceBank(state.supplierlogs[2])"),'—');
- run("go('supplierlog');filters={sourceType:'银行接口调用'};render()");
- assert.equal(run('shown.length'),2);
- run("filters={sourceType:'内部手动查询'};render()");
- assert.equal(run('shown.length'),3);
- for(const label of ['调用来源','所属银行','银行接口调用','内部手动查询'])assert.ok(elements.page.innerHTML.includes(label),label);
+ run("go('supplierlog')");
+ assert.equal(run('shown.length'),6);
+ for(const label of ['所属银行','九江银行'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const hidden of ['调用来源','银行接口调用','内部手动查询'])assert.ok(!elements.page.innerHTML.includes(hidden),hidden);
+ assert.ok(!elements.page.innerHTML.includes('name="sourceType"'));
  assert.ok(elements.page.innerHTML.includes('<th>所属银行</th>'),'bank name remains visible in the records table');
- assert.ok(!elements.page.innerHTML.includes('name="sourceBankName"'),'bank selector is removed from filters');
 });
 test('new bank API and internal manual queries write different supplier-call source metadata',()=>{
  const {run}=setup();

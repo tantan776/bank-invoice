@@ -22,13 +22,13 @@ function setup(){
  return {run:s=>vm.runInContext(s,context),elements};
 }
 const queryForm=(scenario)=>"({dataset:{bank:'yes'},values:{bankId:'B1',companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000008',scenario:"+JSON.stringify(scenario)+"}})";
-test('V0.7 adopts a light enterprise-console shell without changing the four business menus',()=>{
+test('V0.8 adopts a light enterprise-console shell without changing the four business menus',()=>{
  assert.ok(html.includes('<div class="topbar">'));
  assert.ok(html.includes('<div class="top-brand">'));
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V0.7 · 独立演示环境'));
+ assert.ok(html.includes('V0.8 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -39,14 +39,41 @@ test('V0.7 adopts a light enterprise-console shell without changing the four bus
  assert.equal(elements['role-label'].textContent,'内部运营人员');
  assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,4);
 });
-test('V0.7 log pages preserve shared filter and export layout',()=>{
+test('V0.8 log pages preserve shared filter and export layout',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- assert.ok(elements.page.innerHTML.includes('class="filters log-filters"'));
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
+ assert.ok(elements.page.innerHTML.includes('>导出</button>'));
+ assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
  run("go('supplierlog')");
- assert.ok(elements.page.innerHTML.includes('class="filters log-filters"'));
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
  assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
+ assert.ok(elements.page.innerHTML.includes('>导出</button>'));
+ assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
+});
+test('V0.8 uses consistent line icons and a compact desktop filter row',()=>{
+ const {run,elements}=setup();
+ assert.equal((elements.nav.innerHTML.match(/<svg class="menu-svg"/g)||[]).length,4);
+ assert.ok(!elements.nav.innerHTML.includes('⌕'));
+ assert.ok(!elements.nav.innerHTML.includes('▤'));
+ assert.ok(!elements.nav.innerHTML.includes('⇄'));
+ assert.ok(!elements.nav.innerHTML.includes('⚙'));
+ assert.ok(html.includes('nav button{min-height:44px'));
+ assert.ok(html.includes('font-size:14px;font-weight:500'));
+ assert.ok(html.includes('grid-template-columns:repeat(5,minmax(0,1fr)) auto'));
+ assert.ok(html.includes('grid-template-columns:repeat(4,minmax(0,1fr)) auto'));
+ assert.ok(html.includes('--blue:#2f5fe3'));
+ run("go('invoice')");
+ assert.ok(elements.page.innerHTML.includes('class="filters "'));
+ assert.ok(elements.page.innerHTML.includes('>导出</button>'));
+ assert.ok(!elements.page.innerHTML.includes('导出 CSV'));
+ run("go('banklog')");
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
+ assert.ok(elements.page.innerHTML.includes('>导出</button>'));
+ run("go('supplierlog')");
+ assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));
+ assert.ok(elements.page.innerHTML.includes('>导出</button>'));
 });
 test('four menu pages render; standalone exception management is removed',()=>{
  const {run,elements}=setup();

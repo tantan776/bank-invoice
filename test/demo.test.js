@@ -615,3 +615,10 @@ test('existing browser data gets failure samples once without losing saved recor
  const again=setup(next.run('JSON.stringify(state)'));
  assert.equal(again.run('state.banklogs.length'),6);
 });
+
+test('platform branding uses the Changjiu invoice logo and title',()=>{
+ assert.ok(html.includes('<title>长久发票服务平台</title>'));
+ assert.ok(html.includes('assets/changjiu-logo.svg'));
+ assert.ok(html.includes('<strong>长久发票服务平台</strong>'));
+ assert.ok(!html.includes('<div class="logo">票</div>'));
+});

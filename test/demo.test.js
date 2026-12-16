@@ -139,6 +139,16 @@ test('four menu pages render; standalone exception management is removed',()=>{
  run("go('settings')");
  assert.ok(elements.page.innerHTML.includes('供应商管理'));
 });
+test('access management removes the long credential explanation while retaining both configuration tabs',()=>{
+ const {run,elements}=setup();
+ run("go('settings')");
+ const page=elements.page.innerHTML;
+ assert.ok(page.includes('银行管理'));
+ assert.ok(page.includes('供应商管理'));
+ assert.ok(!page.includes('正式环境由服务端校验银行请求'));
+ assert.ok(!page.includes('两套凭证不得混用'));
+ assert.ok(!page.includes('Secret 仅保存在服务端安全配置中'));
+});
 test('invoice page contains five compact overview metric cards in one desktop row',()=>{
  const {run,elements}=setup();
  run("go('invoice')");

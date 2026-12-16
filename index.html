@@ -384,17 +384,11 @@ function supplierlog(){
  return heading('供应商调用记录','查看平台向供应商发起的 VIN 状态查询及供应商返回结果')+'<section class="panel">'+filterForm(select('status','调用结果',['成功','失败'])+input('company','企业名称 / 税号')+input('vin','VIN')+dateInput('startDate','开始日期')+dateInput('endDate','结束日期'),'log-filters supplier-filters')+logExportToolbar('export-supplier')+table(['平台调用时间','所属银行','供应商名称','企业名称','税号','VIN 总数','响应 msg','调用结果','操作'],rows.map(x=>[esc(x.time),esc(supplierSourceBank(x)),esc(x.supplier||'—'),bankCompanyColumn(x,'companyName'),bankCompanyColumn(x,'taxNumber'),requestVinCount(x),esc(x.response?.msg??'—'),badge(supplierResult(x)),btn('详情','supplier-detail',x.id,'link')]))+footer()+'</section>';
 }
 function settings(){
- let headers,rows;
  const enabled=x=>badge(x.enabled?'已启用':'已停用');
  const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link');
- if(tab==='banks'){
-  headers=['银行名称','appKey 绑定标识','状态','操作'];
-  rows=state.banks.map(x=>[esc(x.name),esc(x.appKeyAlias||'未配置'),enabled(x),ops(x)]);
- }else{
-  headers=['供应商名称','接口地址','鉴权方式','凭证状态','状态','操作'];
-  rows=state.suppliers.map(x=>[esc(x.name),esc(x.baseUrl+x.endpoint),esc(x.authMethod),esc(x.credentialStatus||'演示占位（未接真实鉴权）'),enabled(x),ops(x)]);
- }
- return heading('接入管理','维护银行 appKey 与银行身份的映射关系，以及供应商接口配置')+'<section class="panel"><div class="tabs">'+[['banks','银行管理'],['suppliers','供应商管理']].map(([k,n])=>'<button data-action="tab" data-id="'+k+'" class="'+(tab===k?'selected':'')+'">'+n+'</button>').join('')+'</div><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>';
+ const headers=['银行名称','appKey 绑定标识','状态','操作'];
+ const rows=state.banks.map(x=>[esc(x.name),esc(x.appKeyAlias||'未配置'),enabled(x),ops(x)]);
+ return heading('接入管理','维护银行名称及 appKey 绑定标识')+'<section class="panel"><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>';
 }
 function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
 function kv(obj){return '<dl class="kv">'+Object.entries(obj).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
@@ -538,35 +532,20 @@ function submitQuery(form){
 }
 
 function configForm(key){
- const x=state[tab].find(r=>r.id===key)||{};
+ const x=state.banks.find(r=>r.id===key)||{};
  const field=(n,title,v,placeholder='')=>'<label>'+title+'<input name="'+n+'" value="'+esc(v||'')+'" placeholder="'+esc(placeholder)+'" required></label>';
- let extra,note;
- if(tab==='banks'){
-  extra=field('appKeyAlias','appKey 绑定标识（展示别名）',x.appKeyAlias||'','例如：九江银行专属凭证');
-  note='';
- }else{
-  extra=field('credentialAlias','供应商凭证绑定标识（展示别名）',x.credentialAlias||'供应商专属凭证（演示）')+field('baseUrl','服务域名',x.baseUrl||'https://mhm.lemonstea.com')+field('endpoint','接口路径',x.endpoint||'/api/v1/data/vin')+'<label>签名方式<select name="authMethod"><option '+((x.authMethod||'HMAC-SHA256')==='HMAC-SHA256'?'selected':'')+'>HMAC-SHA256</option></select></label>';
-  note='供应商 appKey/Secret 与银行 appKey/Secret 独立配置；凭证只由服务端安全保存，本页面仅展示绑定别名，不录入或回显 Secret。';
- }
- modal(key?'编辑配置':'新增配置','<form id="config-form" data-id="'+esc(key)+'"><div class="fields">'+field('name','名称',x.name)+extra+'</div>'+(note?'<div class="note">'+note+'</div>':'')+'<button type="submit" class="btn primary">保存配置</button></form>');
+ const extra=field('appKeyAlias','appKey 绑定标识（展示别名）',x.appKeyAlias||'','例如：九江银行专属凭证');
+ modal(key?'编辑银行配置':'新增银行','<form id="config-form" data-id="'+esc(key)+'"><div class="fields">'+field('name','银行名称',x.name)+extra+'</div><button type="submit" class="btn primary">保存配置</button></form>');
 }
 function saveConfig(form){
  const f=Object.fromEntries(new FormData(form));
  Object.keys(f).forEach(k=>f[k]=String(f[k]).trim());
  const key=form.dataset.id;
- const old=state[tab].find(x=>x.id===key);
- if(!f.name){notify('名称不能为空');return}
- if(tab==='banks'){
-  if(!f.appKeyAlias){notify('请填写银行名称和 appKey 绑定展示标识');return}
-  f.credentialStatus='演示占位（未接真实鉴权）';
- }else{
-  if(!/^https:\/\/[^/]+$/i.test(f.baseUrl)||!f.endpoint.startsWith('/')){notify('请填写 HTTPS 服务域名及以 / 开头的接口路径');return}
-  f.authMethod='HMAC-SHA256';
-  f.credentialStatus='演示占位（未接真实鉴权）';
- }
+ const old=state.banks.find(x=>x.id===key);
+ if(!f.name||!f.appKeyAlias){notify('请填写银行名称和 appKey 绑定标识');return}
  if(old)Object.assign(old,f);
- else state[tab].push({...f,id:id(tab==='banks'?'B':'S'),enabled:true});
- save();$('dialog').close();render();notify('配置已保存（仅本地演示）');
+ else state.banks.push({...f,id:id('B'),enabled:true});
+ save();$('dialog').close();render();notify('银行配置已保存（仅本地演示）');
 }
 function csvCell(v){let value=String(v??'');if(/^[=+\-@\t\r]/.test(value))value="'"+value;return '"'+value.replace(/"/g,'""')+'"'}
 function downloadCsv(filename,headers,rows){

@@ -28,7 +28,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  assert.ok(html.includes('<div class="breadcrumb">'));
  assert.ok(html.includes('<div class="nav-label">业务前台</div>'));
  assert.ok(html.includes('<span class="role-chip">'));
- assert.ok(html.includes('V1.3 · 独立演示环境'));
+ assert.ok(html.includes('V1.4 · 独立演示环境'));
  assert.ok(html.includes('background:#fff;color:var(--ink);border-right:1px solid var(--line)'));
  assert.ok(html.includes('background:#eaf2ff;color:#205fc9'));
  assert.ok(!html.includes('<header>'),'legacy header layout is removed');
@@ -204,7 +204,7 @@ test('401 and 402 are represented as supplier interface errors',()=>{
 test('bank-facing query records hide technical columns and show business-readable detail',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
- for(const label of ['查询时间','企业名称','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
+ for(const label of ['查询时间','企业名称 / 税号','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
  for(const technical of ['HTTP 状态','响应 code','X-Request-ID','api/plain/v1/data/vin','传输失败','未生成响应','暂未返回结果'])assert.ok(!elements.page.innerHTML.includes(technical),technical);
  assert.equal(elements['role-label'].textContent,'银行业务人员');
  assert.ok(elements.page.innerHTML.includes('log-filters'));
@@ -227,9 +227,15 @@ test('bank query supports inclusive date range and lists enterprise names',()=>{
  assert.ok(elements.page.innerHTML.includes('结束日期'));
  assert.ok(elements.page.innerHTML.includes('type="date"'));
  assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司'));
- assert.ok(elements.page.innerHTML.includes('<th>企业名称</th>'));
+ assert.ok(elements.page.innerHTML.includes('<th>企业名称 / 税号</th>'));
+ assert.ok(elements.page.innerHTML.includes('company-cell-name'));
+ assert.ok(elements.page.innerHTML.includes('company-cell-tax'));
+ assert.ok(elements.page.innerHTML.includes('91360100MA1DEMO001'));
  run("state.banklogs[1].request.push({companyName:'第三家示例企业',taxNumber:'91360100MA1DEMO003',vinList:['TEST0000000000009']});filters={};render()");
- assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司、第三家示例企业'));
+ assert.ok(elements.page.innerHTML.includes('示例汽车贸易有限公司'));
+ assert.ok(elements.page.innerHTML.includes('91360100MA1DEMO002'));
+ assert.ok(elements.page.innerHTML.includes('第三家示例企业'));
+ assert.ok(elements.page.innerHTML.includes('91360100MA1DEMO003'));
 });
 test('bank business detail sections are independently collapsible and initially expanded',()=>{
  const {run,elements}=setup();
@@ -303,8 +309,8 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(elements.page.innerHTML.includes('data-action="export-bank"'));
  assert.ok(elements.page.innerHTML.includes('导出当前筛选结果'));
  assert.equal(JSON.stringify(run('bankExportRows(shown)')),JSON.stringify([
-  ['2026-12-16 10:15:00','示例汽车销售有限公司',2,'成功'],
-  ['2026-12-16 10:20:00','示例汽车贸易有限公司',1,'成功']
+  ['2026-12-16 10:15:00','示例汽车销售有限公司 / 91360100MA1DEMO001',2,'成功'],
+  ['2026-12-16 10:20:00','示例汽车贸易有限公司 / 91360100MA1DEMO002',1,'成功']
  ]));
  run("go('supplierlog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters supplier-filters"'));

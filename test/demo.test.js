@@ -466,17 +466,19 @@ test('invoice page removes the three low-value KPI cards and splits daily/cumula
  assert.equal(run('exceptionCallCount()'),6);
  assert.equal(run('exceptionCallCountToday()'),3);
 });
-test('supplier logs distinguish bank API calls from internal manual queries and filter by bank',()=>{
+test('supplier logs distinguish bank API calls from internal manual queries without a bank filter',()=>{
  const {run,elements}=setup();
  assert.equal(run("supplierSourceLabel(state.supplierlogs[0])"),'银行接口调用');
  assert.equal(run("supplierSourceBank(state.supplierlogs[0])"),'九江银行');
  assert.equal(run("supplierSourceLabel(state.supplierlogs[2])"),'内部手动查询');
  assert.equal(run("supplierSourceBank(state.supplierlogs[2])"),'—');
- run("go('supplierlog');filters={sourceType:'银行接口调用',sourceBankName:'九江银行'};render()");
+ run("go('supplierlog');filters={sourceType:'银行接口调用'};render()");
  assert.equal(run('shown.length'),2);
  run("filters={sourceType:'内部手动查询'};render()");
  assert.equal(run('shown.length'),3);
  for(const label of ['调用来源','所属银行','银行接口调用','内部手动查询'])assert.ok(elements.page.innerHTML.includes(label),label);
+ assert.ok(elements.page.innerHTML.includes('<th>所属银行</th>'),'bank name remains visible in the records table');
+ assert.ok(!elements.page.innerHTML.includes('name="sourceBankName"'),'bank selector is removed from filters');
 });
 test('new bank API and internal manual queries write different supplier-call source metadata',()=>{
  const {run}=setup();

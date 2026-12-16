@@ -79,7 +79,7 @@ test('lockIn historical-data status is successful response, not enterprise-manag
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回历史数据');
  assert.equal(run('exceptionCallCount()'),errorCount);
 });
-test('supplier 403 response creates a distinct interface exception',()=>{
+test('supplier 403 response is recorded in the supplier log without a separate exception record',()=>{
  const {run}=setup();
  run('submitQuery('+queryForm('403')+')');
  assert.equal(run('state.supplierlogs[0].httpStatus'),null);

@@ -547,24 +547,22 @@ test('daily KPI counts use local calendar day while cumulative counts retain all
  assert.equal(run('exceptionCallCount()'),8);
  assert.equal(run('exceptionCallCountToday()'),2);
 });
-test('bank integration management keeps only bank name, appKey alias and status; edit form omits fixed interface details',()=>{
+test('bank credentials include masked appKey and Secret fields with one shared reveal control',()=>{
  const {run,elements}=setup();
  run("go('settings')");
  const page=elements.page.innerHTML;
- for(const label of ['银行名称','appKey 绑定标识','九江银行专属凭证（演示）','状态'])assert.ok(page.includes(label),label);
- for(const label of ['银行接入接口','接口版本','凭证状态'])assert.ok(!page.includes(label),label);
- assert.ok(!page.includes('正式环境由服务端校验银行请求'));
- assert.ok(!page.includes('Secret 仅保存在服务端安全配置中'));
+ for(const label of ['银行名称','appKey','状态'])assert.ok(page.includes(label),label);
+ assert.ok(page.includes('••••••••'));
  run("configForm('B1')");
  const form=elements['dialog-body'].innerHTML;
- assert.ok(form.includes('appKey 绑定标识（展示别名）'));
- assert.ok(!form.includes('接口版本'));
- assert.ok(!form.includes('POST /api/plain/v1/data/vin'));
- assert.ok(!form.includes('不录入真实 appKey 或 Secret'));
- assert.ok(!form.includes('name="version"'));
- assert.ok(!form.includes('name="secret"'));
- run("saveConfig({dataset:{id:'B1'},values:{name:'九江银行',appKeyAlias:'九江银行专属凭证（演示）'}})");
- assert.equal(run("state.banks[0].appKeyAlias"),'九江银行专属凭证（演示）');
+ assert.ok(form.includes('name="appKey"'));
+ assert.ok(form.includes('name="secret"'));
+ assert.equal((form.match(/type="password"/g)||[]).length,2);
+ assert.ok(form.includes('data-action="toggle-credentials"'));
+ assert.ok(form.includes('显示全部'));
+ run("saveConfig({dataset:{id:'B1'},values:{name:'九江银行',appKey:'demo-app-key',secret:'demo-secret'}})");
+ assert.equal(run("state.banks[0].appKey"),'demo-app-key');
+ assert.equal(run("state.banks[0].secret"),'demo-secret');
 });
 test('failed API calls are counted from their respective logs, not manually managed exceptions',()=>{
  const {run,elements}=setup();

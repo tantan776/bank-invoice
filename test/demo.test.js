@@ -151,6 +151,19 @@ test('access management removes supplier management and keeps only bank configur
  assert.ok(!page.includes('两套凭证不得混用'));
  assert.ok(!page.includes('Secret 仅保存在服务端安全配置中'));
 });
+test('bank configuration rows expose delete and deletion preserves historical logs',()=>{
+ const {run,elements}=setup();
+ const bankLogCount=run('state.banklogs.length');
+ const supplierLogCount=run('state.supplierlogs.length');
+ run("go('settings')");
+ assert.ok(elements.page.innerHTML.includes('data-action="delete-config"'));
+ assert.ok(elements.page.innerHTML.includes('>删除</button>'));
+ run("deleteConfig('B1',true)");
+ assert.equal(run("state.banks.some(x=>x.id==='B1')"),false);
+ assert.equal(run('state.banklogs.length'),bankLogCount);
+ assert.equal(run('state.supplierlogs.length'),supplierLogCount);
+ assert.ok(elements.page.innerHTML.includes('银行管理'));
+});
 test('invoice page contains five compact overview metric cards in one desktop row',()=>{
  const {run,elements}=setup();
  run("go('invoice')");

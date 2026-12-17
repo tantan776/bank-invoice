@@ -346,7 +346,7 @@ function supplierSourceBank(x){
  return x.sourceBankName||x.bank||'银行未识别';
 }
 function inferSupplierSource(log){
- if(log.sourceType)return;
+ if(log.sourceType==='bank_api'||log.sourceType==='internal_manual')return;
  const payload=JSON.stringify(requestGroups(log));
  const time=Date.parse(String(log.time||'').replace(' ','T'));
  const match=state.banklogs.find(bankLog=>{
@@ -362,7 +362,7 @@ function inferSupplierSource(log){
   log.sourceCredentialId=match.appKeyConfigId||bank?.id||null;
   log.bankRequestId=match.id;
  }else{
-  log.sourceType='unknown';
+  log.sourceType='internal_manual';
   log.sourceBankId=null;
   log.sourceBankName=null;
  }

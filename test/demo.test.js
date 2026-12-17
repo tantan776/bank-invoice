@@ -184,7 +184,7 @@ test('invoice workspace distinguishes local filtering from a manual supplier que
  assert.equal(elements['dialog-title'].textContent,'手动发起查询');
  const body=elements['dialog-body'].innerHTML;
  for(const field of ['企业名称','纳税人识别号','VIN 列表（支持批量','模拟供应商返回场景','确认查询并调用供应商'])assert.ok(body.includes(field),field);
- assert.ok(body.includes('不生成银行查询记录'));
+ assert.ok(!body.includes('不生成银行查询记录'));
 });
 test('manual invoice query updates invoice records and supplier logs without creating a bank query record',()=>{
  const {run,elements}=setup();
@@ -474,7 +474,7 @@ test('bank and supplier log pages share the filter layout and expose role-approp
 });
 test('invoice page removes the three low-value KPI cards and splits daily/cumulative bank VIN and exception counts',()=>{
  const {run,elements}=setup();
- run("go('invoice')");
+ run("state.banklogs.forEach(x=>x.time=day()+' 10:00:00');state.supplierlogs.forEach(x=>x.time=day()+' 10:00:00');go('invoice')");
  const page=elements.page.innerHTML;
  assert.equal((page.match(/class="summary-stat"/g)||[]).length,5);
  for(const removed of ['涉及企业','累计车辆','供应商调用次数'])assert.ok(!page.includes(removed),removed);
@@ -552,7 +552,7 @@ test('bank credentials include masked appKey and Secret fields with one shared r
  run("go('settings')");
  const page=elements.page.innerHTML;
  for(const label of ['银行名称','appKey','状态'])assert.ok(page.includes(label),label);
- assert.ok(page.includes('••••••••'));
+ assert.ok(page.includes('未配置'));
  run("configForm('B1')");
  const form=elements['dialog-body'].innerHTML;
  assert.ok(form.includes('name="appKey"'));

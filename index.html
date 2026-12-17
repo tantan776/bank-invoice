@@ -237,11 +237,11 @@ function seed(){
    ...bankFailureExamples()
   ],
   supplierlogs:[
-   {id:'SL-001',time:'2026-12-16 10:15:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',bankRequestId:'RQ-001',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:JSON.parse(JSON.stringify(responseA))},
-   {id:'SL-002',time:'2026-12-16 10:20:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',bankRequestId:'RQ-002',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:JSON.parse(JSON.stringify(responseB))},
-   {id:'SL-003',sourceType:'internal_manual',time:'2026-12-16 09:40:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:403,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[0].vin]}],response:{code:403,msg:'身份校验失败'}},
-   {id:'SL-004',sourceType:'internal_manual',time:'2026-12-16 09:45:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:401,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[1].vin]}],response:{code:401,msg:'未开通接口权限'}},
-   {id:'SL-005',sourceType:'internal_manual',time:'2026-12-16 09:50:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:402,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:{code:402,msg:'该接口访问次数已达上限'}}
+   {id:'SL-001',time:'2026-12-16 10:15:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',bankRequestId:'RQ-001',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:200,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],response:{code:200,msg:'操作成功'}},
+   {id:'SL-002',time:'2026-12-16 10:20:01',sourceType:'bank_api',sourceBankId:'B1',sourceBankName:'九江银行',sourceCredentialId:'B1',bankRequestId:'RQ-002',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:200,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:{code:200,msg:'操作成功'}},
+   {id:'SL-003',sourceType:'internal_manual',time:'2026-12-16 09:40:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:400,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[0].vin]}],response:{code:400,msg:'请求错误（演示）'}},
+   {id:'SL-004',sourceType:'internal_manual',time:'2026-12-16 09:45:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:500,request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:[invoices[1].vin]}],response:{code:500,msg:'服务异常（演示）'}},
+   {id:'SL-005',sourceType:'internal_manual',time:'2026-12-16 09:50:00',supplier:'中企数源',endpoint:'https://mhm.lemonstea.com/api/v1/invoice/vin/batch/push',type:'企业 VIN 数据批量推送',httpStatus:null,request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],response:null}
   ]
  };
 }
@@ -274,11 +274,20 @@ state.suppliers.forEach(x=>{
 state.supplierlogs.forEach(x=>{
  x.type='企业 VIN 数据批量推送';
  x.endpoint=supplierUrl(state.suppliers.find(s=>s.name===x.supplier)||{});
- // 仅将旧原型误写的 HTTP 风格错误码恢复为供应商文档中的业务 code。
- const legacyCode=Number(x.response?.code);
- const legacyMap={403:2001,401:2002,402:2003};
- if(legacyMap[legacyCode]&&x.response){x.response={...x.response,code:legacyMap[legacyCode]};x.httpStatus=200;}
- // 保留供应商原始 data 明细；业务 code 不等同于 HTTP 状态码。
+ // 清理旧原型误套用的银行接口响应结构和业务错误码，仅保留供应商推送接口的 code/msg。
+ if(x.id==='SL-001'||x.id==='SL-002'){
+  x.httpStatus=200;
+  x.response={code:200,msg:'操作成功'};
+ }else if(x.id==='SL-003'){
+  x.httpStatus=400;
+  x.response={code:400,msg:'请求错误（演示）'};
+ }else if(x.id==='SL-004'){
+  x.httpStatus=500;
+  x.response={code:500,msg:'服务异常（演示）'};
+ }else if(x.id==='SL-005'){
+  x.httpStatus=null;
+  x.response=null;
+ }
 });
 
 let page='invoice',tab='banks',filters={},offset=0,shown=[],toastTimer;
@@ -487,8 +496,8 @@ function submitQuery(form){
  const time=stamp();
  const request=[{companyName,taxNumber,vinList:vins}];
  const errorScenarios={
-  vendor400:{code:400,httpStatus:400,msg:'供应商接口错误响应'},
-  vendor500:{code:500,httpStatus:500,msg:'供应商接口错误响应'}
+  vendor400:{code:400,httpStatus:400,msg:'请求错误（演示）'},
+  vendor500:{code:500,httpStatus:500,msg:'服务异常（演示）'}
  };
  let response=null,status='失败',msg='未配置可用供应商',lockIn='',httpStatus=null,noInvoiceData=false;
  if(supplier&&errorScenarios[scenario]){
@@ -503,13 +512,13 @@ function submitQuery(form){
   status='成功';
   httpStatus=200;
   lockIn=scenario==='今日未授权，展示为历史数据'?'今日未授权，展示为历史数据':'今日已同步更新';
+  response={code:200,msg:'操作成功'};
   if(scenario==='empty'){
    noInvoiceData=true;
-   response={code:200,msg:'操作成功',data:[{companyName,taxNumber,lockIn,list:[]}]};
   }else{
    const invoiceTypes=['机动车销售统一发票','数电纸质发票-机动车销售统一发票','数电发票-增值税专用发票','数电发票-二手车销售统一发票'];
    const invoiceStatuses=['正常','红冲','作废','已红冲-部分','未知'];
-   const list=vins.map((vin,index)=>{
+   vins.forEach((vin,index)=>{
     let inv=state.invoices.find(x=>x.tax===taxNumber&&x.vin===vin);
     if(inv){
      if(!Array.isArray(inv.history))inv.history=[];
@@ -524,9 +533,7 @@ function submitQuery(form){
     inv.status=inv.status||invoiceStatuses[index%invoiceStatuses.length];
     inv.date=inv.date&&inv.date!=='—'?inv.date:(old?'2026-11-20':day());
     inv.lockIn=lockIn;inv.result=old?'已返回历史数据':'已返回发票数据';inv.updated=time;inv.source=supplier.name;
-    return {vin,fpzl:inv.type,fpzt:inv.status,kprq:inv.date};
    });
-   response={code:200,msg:'操作成功',data:[{companyName,taxNumber,lockIn,list}]};
   }
  }
  if(supplier){

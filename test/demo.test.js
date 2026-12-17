@@ -578,7 +578,7 @@ test('bank credentials include masked appKey and Secret fields with one shared r
  assert.ok(html.includes("fields.forEach(x=>{if(reveal)"));
  assert.ok(form.includes('data-action="toggle-credentials"'));
  assert.ok(form.includes('显示全部'));
- run("saveConfig({dataset:{id:'B1'},querySelector:s=>s.includes('name')?{value:'九江银行wer'}:s.includes('appKey')?{value:'sk-7f016*****a777',dataset:{masked:'1'}}:{value:'••••••••',dataset:{masked:'1'}}})");
+ run("saveConfig({dataset:{id:'B1'},querySelector:s=>s.includes('appKey')?{value:'sk-7f016*****a777',dataset:{masked:'1'}}:s.includes('secret')?{value:'••••••••',dataset:{masked:'1'}}:{value:'九江银行wer'}})");
  assert.equal(run("state.banks[0].appKey"),'sk-7f016123456789a777');
  assert.equal(run("state.banks[0].secret"),'secret-value-123456789');
 });

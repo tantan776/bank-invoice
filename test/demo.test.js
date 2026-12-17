@@ -383,7 +383,8 @@ test('supplier call records omit source while retaining bank, supplier, company 
  const {run,elements}=setup();
  run("go('supplierlog')");
  const page=elements.page.innerHTML;
- for(const label of ['平台调用时间','所属银行','供应商名称','企业名称','税号','VIN 总数','响应 msg','调用结果'])assert.ok(page.includes(label),label);
+ for(const label of ['平台调用时间','所属银行','企业名称','税号','VIN 总数','响应 msg','调用结果'])assert.ok(page.includes(label),label);
+ assert.ok(!page.includes('<th>供应商名称</th>'));
  for(const hidden of ['调用来源','银行接口调用','内部手动查询','接口名称','企业组数'])assert.ok(!page.includes('<th>'+hidden+'</th>')&&!page.includes('label>'+hidden),hidden);
  for(const hidden of ['HTTP 状态','响应 code'])assert.ok(!page.includes(hidden),hidden);
  assert.ok(!page.includes('name="code"'));
@@ -462,12 +463,12 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(!elements.page.innerHTML.includes('响应 code'));
  assert.ok(!elements.page.innerHTML.includes('HTTP 状态'));
  assert.ok(elements.page.innerHTML.includes('响应 msg'));
- assert.ok(elements.page.innerHTML.includes('<th>供应商名称</th>'));
+ assert.ok(!elements.page.innerHTML.includes('<th>供应商名称</th>'));
  assert.ok(elements.page.innerHTML.includes('中企数源'));
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
  assert.equal(rows.length,5);
- assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
- assert.deepEqual(rows[2],['2026-12-16 09:40:00','—','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','—','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
  run("filters={status:'失败'};render()");
  assert.equal(run('shown.length'),3,'export source follows current filters, not only the current page');
  assert.equal(JSON.parse(JSON.stringify(run('supplierExportRows(shown)'))).length,3);

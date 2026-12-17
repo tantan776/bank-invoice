@@ -216,42 +216,43 @@ test('manual invoice query updates invoice records and supplier logs without cre
  assert.ok(elements.page.innerHTML.includes('TEST0000000000008'));
  assert.ok(elements.page.innerHTML.includes('手动发起查询'));
 });
-test('failed manual invoice query creates a supplier HTTP 400 failure record',()=>{
+test('failed manual invoice query records the documented supplier 403 response',()=>{
  const {run}=setup();
  const bankCount=run('state.banklogs.length');
  const invoiceCount=run('state.invoices.length');
- run('submitQuery('+manualQueryForm('vendor400')+')');
+ run('submitQuery('+manualQueryForm('vendor403')+')');
  assert.equal(run('state.banklogs.length'),bankCount);
  assert.equal(run('state.invoices.length'),invoiceCount);
- assert.equal(run("state.supplierlogs[0].httpStatus"),400);
- assert.equal(run("state.supplierlogs[0].response.code"),400);
+ assert.equal(run("state.supplierlogs[0].httpStatus"),403);
+ assert.equal(run("state.supplierlogs[0].response.code"),403);
+ assert.equal(run("state.supplierlogs[0].response.msg"),'身份校验失败');
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'失败');
-});
-test('successful manual query with an empty invoice list leaves the archive unchanged and shows a no-data prompt',()=>{
- const {run,elements}=setup();
+});test('successful manual query stores the supplier response data schema',()=>{
+ const {run}=setup();
  const invoiceCount=run('state.invoices.length');
  const supplierCount=run('state.supplierlogs.length');
- run('submitQuery('+manualQueryForm('empty')+')');
- assert.equal(run('state.invoices.length'),invoiceCount);
+ run('submitQuery('+manualQueryForm('今日已同步更新')+')');
+ assert.equal(run('state.invoices.length'),invoiceCount+1);
  assert.equal(run('state.supplierlogs.length'),supplierCount+1);
  assert.equal(run('state.supplierlogs[0].response.code'),200);
- assert.equal(run('state.supplierlogs[0].response.data'),undefined);
  assert.equal(run('state.supplierlogs[0].response.msg'),'操作成功');
+ assert.equal(run('state.supplierlogs[0].response.data[0].companyName'),'示例汽车销售有限公司');
+ assert.ok(run('state.supplierlogs[0].response.data[0].taxNumber').includes('****'));
+ assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日已同步更新');
+ assert.equal(run('state.supplierlogs[0].response.data[0].list[0].vin'),'TEST0000000000008');
+ for(const field of ['fpzl','fpzt','kprq'])assert.ok(run('state.supplierlogs[0].response.data[0].list[0]["'+field+'"]'));
  assert.equal(run('supplierResult(state.supplierlogs[0])'),'成功');
- assert.equal(elements.toast.textContent,'查询成功，暂无发票明细');
-});
-test('failed manual query preserves an existing invoice record and logs supplier HTTP error',()=>{
+});test('failed manual query preserves an existing invoice record and logs supplier 403',()=>{
  const {run,elements}=setup();
  const before=JSON.parse(run("JSON.stringify(state.invoices.find(x=>x.vin==='TEST0000000000001'))"));
- const form="({dataset:{bank:'no'},values:{companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000001',scenario:'vendor400'}})";
+ const form="({dataset:{bank:'no'},values:{companyName:'示例汽车销售有限公司',taxNumber:'91360100MA1DEMO001',vins:'TEST0000000000001',scenario:'vendor403'}})";
  run('submitQuery('+form+')');
  const after=JSON.parse(run("JSON.stringify(state.invoices.find(x=>x.vin==='TEST0000000000001'))"));
  assert.deepEqual(after,before);
- assert.equal(run('state.supplierlogs[0].response.code'),400);
- assert.equal(run('state.supplierlogs[0].httpStatus'),400);
- assert.equal(elements.toast.textContent,'查询失败：供应商请求参数错误');
-});
-test('invoice archive uses authorization and sync status as the only data-return indicator',()=>{
+ assert.equal(run('state.supplierlogs[0].response.code'),403);
+ assert.equal(run('state.supplierlogs[0].httpStatus'),403);
+ assert.equal(elements.toast.textContent,'查询失败：身份校验失败');
+});test('invoice archive uses authorization and sync status as the only data-return indicator',()=>{
  const {run,elements}=setup();
  run("go('invoice')");
  assert.ok(elements.page.innerHTML.includes('授权/同步状态'));
@@ -261,20 +262,20 @@ test('invoice archive uses authorization and sync status as the only data-return
  assert.ok(!elements.page.innerHTML.includes('已返回历史数据'));
  assert.ok(!elements.page.innerHTML.includes('value="接口调用失败"'));
 });
-test('supplier success is one synchronous VIN status API call',()=>{
+test('supplier success uses the documented VIN status API and response data',()=>{
  const {run}=setup();
  run('submitQuery('+queryForm('今日已同步更新')+')');
- assert.equal(run('state.supplierlogs[0].type'),'企业 VIN 数据批量推送');
- assert.ok(run('state.supplierlogs[0].endpoint').endsWith('/api/v1/invoice/vin/batch/push'));
+ assert.equal(run('state.supplierlogs[0].type'),'获取企业 VIN 状态');
+ assert.ok(run('state.supplierlogs[0].endpoint').endsWith('/api/v1/data/vin'));
  assert.equal(run('state.supplierlogs[0].response.code'),200);
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'成功');
- assert.equal(run('state.supplierlogs[0].response.data'),undefined);
+ assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日已同步更新');
+ assert.equal(run('state.supplierlogs[0].response.data[0].list[0].vin'),'TEST0000000000008');
  assert.equal(run('state.supplierlogs[0].response.msg'),'操作成功');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回发票数据');
  assert.equal(run('state.banklogs[0].response.data[0].lockIn'),'今日已同步更新');
  assert.equal(run('exceptionCallCount()'),6);
-});
-test('lockIn historical-data status is successful response, not enterprise-management error',()=>{
+});test('lockIn historical-data status is successful response, not enterprise-management error',()=>{
  const {run}=setup();
  const errorCount=run('exceptionCallCount()');
  run('submitQuery('+queryForm('今日未授权，展示为历史数据')+')');
@@ -283,25 +284,23 @@ test('lockIn historical-data status is successful response, not enterprise-manag
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回历史数据');
  assert.equal(run('exceptionCallCount()'),errorCount);
 });
-test('supplier HTTP 400 failure is recorded separately from bank-facing business response',()=>{
+test('supplier 403 failure is recorded separately from bank-facing response',()=>{
  const {run}=setup();
- run('submitQuery('+queryForm('vendor400')+')');
- assert.equal(run('state.supplierlogs[0].httpStatus'),400);
- assert.equal(run('state.supplierlogs[0].response.code'),400);
- assert.equal(run('state.supplierlogs[0].response.msg'),'请求参数错误（供应商接口演示响应）');
+ run('submitQuery('+queryForm('vendor403')+')');
+ assert.equal(run('state.supplierlogs[0].httpStatus'),403);
+ assert.equal(run('state.supplierlogs[0].response.code'),403);
+ assert.equal(run('state.supplierlogs[0].response.msg'),'身份校验失败');
  assert.equal(run('supplierResult(state.supplierlogs[0])'),'失败');
  assert.equal(run('state.banklogs[0].response'),null);
  assert.equal(run("bankResult(state.banklogs[0])"),'失败');
  assert.ok(!run('state.errors'));
-});
-test('supplier HTTP 500 and HTTP 400 are represented using supplier documented error response shape',()=>{
+});test('supplier error scenarios use the three documented supplier error codes',()=>{
  const {run}=setup();
- run('submitQuery('+queryForm('vendor500')+')');
- run('submitQuery('+queryForm('vendor400')+')');
- assert.ok(run("state.supplierlogs.some(e=>e.httpStatus===500&&e.response.code===500)"));
- assert.ok(run("state.supplierlogs.some(e=>e.httpStatus===400&&e.response.code===400)"));
-});
-test('bank-facing query records hide technical columns and show business-readable detail',()=>{
+ run('submitQuery('+queryForm('vendor403')+')');
+ run('submitQuery('+queryForm('vendor401')+')');
+ run('submitQuery('+queryForm('vendor402')+')');
+ for(const code of [403,401,402])assert.ok(run('state.supplierlogs.some(e=>e.httpStatus==='+code+'&&e.response.code==='+code+')'));
+});test('bank-facing query records hide technical columns and show business-readable detail',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
  for(const label of ['查询时间','所属银行','企业名称','税号','VIN 总数','查询结果','导出'])assert.ok(elements.page.innerHTML.includes(label),label);
@@ -396,14 +395,14 @@ test('bank business result is determined by response code, not HTTP 200',()=>{
  run("detail('bank','RQ-001')");
  assert.ok(elements['dialog-body'].innerHTML.includes('3001'),'technical response code remains available in details');
 });
-test('supplier call records show supplier API fields and exclude bank-specific columns',()=>{
+test('supplier call records show the bank source column and omit supplier/API name columns',()=>{
  const {run,elements}=setup();
  run("go('supplierlog')");
  const page=elements.page.innerHTML;
- for(const label of ['平台调用时间','供应商名称','接口名称','企业名称','税号','VIN 总数','供应商响应 msg','调用结果'])assert.ok(page.includes(label),label);
- for(const hidden of ['所属银行','九江银行','响应 msg'])assert.ok(!page.includes('<th>'+hidden+'</th>'),hidden);
+ for(const label of ['平台调用时间','所属银行','企业名称','税号','VIN 总数','供应商响应 msg','调用结果'])assert.ok(page.includes(label),label);
+ assert.ok(page.includes('九江银行'));
+ for(const hidden of ['供应商名称','接口名称','响应 code','HTTP 状态'])assert.ok(!page.includes('<th>'+hidden+'</th>'),hidden);
  for(const hidden of ['调用来源','银行接口调用','内部手动查询','企业组数'])assert.ok(!page.includes('<th>'+hidden+'</th>')&&!page.includes('label>'+hidden),hidden);
- for(const hidden of ['HTTP 状态','响应 code'])assert.ok(!page.includes(hidden),hidden);
  assert.ok(!page.includes('name="code"'));
  assert.ok(!page.includes('name="sourceType"'));
  assert.ok(page.includes('class="filters log-filters supplier-filters"'));
@@ -414,8 +413,7 @@ test('supplier call records show supplier API fields and exclude bank-specific c
  assert.equal(run('shown.length'),4);
  run("filters={status:'失败'};render()");
  assert.equal(run('shown.length'),3);
-});
-test('supplier call result has only success or failure and respects HTTP plus supplier business code',()=>{
+});test('supplier call result has only success or failure and respects HTTP plus supplier business code',()=>{
  const {run,elements}=setup();
  run("go('supplierlog')");
  run("state.supplierlogs[0].httpStatus=502;state.supplierlogs[0].response={code:200,msg:'操作成功'};render()");
@@ -429,14 +427,15 @@ test('supplier call result has only success or failure and respects HTTP plus su
  assert.ok(!elements.page.innerHTML.includes('传输失败'));
  assert.ok(!elements.page.innerHTML.includes('未取得响应'));
 });
-test('supplier detail follows the actual vendor push API document',()=>{
+test('supplier detail follows the 2026-12-07 supplier API document and bank detail layout',()=>{
  const {run,elements}=setup();
  run("detail('supplier','SL-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['供应商名称','企业 VIN 数据批量推送','请求方式','接口地址','响应 msg','响应 code','调用结果','companyName','taxNumber','vinList','HMAC-SHA256','Content-Type','appKey、timestamp、nonce、sign','Secret 仅用于本地签名','/api/v1/invoice/vin/batch/push'])assert.ok(body.includes(field),field);
- for(const hidden of ['来源银行','九江银行','2001','身份校验失败','lockIn','fpzl','fpzt','kprq','发票种类','发票状态','开票日期','X-Request-ID'])assert.ok(!body.includes(hidden),hidden);
- assert.ok(body.includes('供应商接口请求参数（企业 VIN 数据批量推送）'));
- assert.ok(body.includes('供应商接口响应 Body'));
+ for(const field of ['平台调用时间','企业名称','VIN 总数','响应 msg','响应 code','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq','HMAC-SHA256','Content-Type','appKey','timestamp','nonce','sign','Secret 仅作为 HMAC 密钥','/api/v1/data/vin'])assert.ok(body.includes(field),field);
+ for(const hidden of ['供应商名称','企业 VIN 数据批量推送','请求方式','接口地址','来源银行','2001','/api/v1/invoice/vin/batch/push'])assert.ok(!body.includes(hidden),hidden);
+ assert.ok(body.includes('请求企业及车辆'));
+ assert.ok(body.includes('返回发票信息'));
+ assert.ok(body.includes('技术排查信息（请求与响应报文）'));
  assert.ok(body.includes('Request Body（JSON 数组）'));
  assert.ok(body.includes('Response Body（JSON）'));
  assert.ok(body.includes('HTTP 状态码'));
@@ -444,11 +443,11 @@ test('supplier detail follows the actual vendor push API document',()=>{
  assert.equal((body.match(/<details/g)||[]).length,3);
  run("detail('supplier','SL-003')");
  const failed=elements['dialog-body'].innerHTML;
- assert.ok(failed.includes('400'));
- assert.ok(failed.includes('供应商接口请求失败'));
+ assert.ok(failed.includes('403'));
+ assert.ok(failed.includes('身份校验失败'));
+ assert.ok(!failed.includes('400'));
  assert.ok(!failed.includes('2001'));
-});
-test('bank and supplier log pages share the filter layout and expose role-appropriate CSV exports',()=>{
+});test('bank and supplier log pages share the filter layout and expose role-appropriate CSV exports',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
@@ -489,17 +488,16 @@ test('invoice page removes the three low-value KPI cards and splits daily/cumula
  assert.equal(run('exceptionCallCount()'),6);
  assert.equal(run('exceptionCallCountToday()'),6);
 });
-test('supplier call source metadata is not presented as supplier API content',()=>{
+test('supplier call source metadata is shown separately from supplier API fields',()=>{
  const {run,elements}=setup();
  assert.equal(run("supplierSourceLabel(state.supplierlogs[0])"),'银行接口调用');
  assert.equal(run("supplierSourceBank(state.supplierlogs[0])"),'九江银行');
  run("go('supplierlog')");
- assert.ok(!elements.page.innerHTML.includes('<th>所属银行</th>'));
- assert.ok(!elements.page.innerHTML.includes('九江银行'));
- assert.ok(elements.page.innerHTML.includes('<th>供应商名称</th>'));
- assert.ok(elements.page.innerHTML.includes('<th>接口名称</th>'));
-});
-test('new bank API and internal manual queries write different supplier-call source metadata',()=>{
+ assert.ok(elements.page.innerHTML.includes('<th>所属银行</th>'));
+ assert.ok(elements.page.innerHTML.includes('九江银行'));
+ assert.ok(!elements.page.innerHTML.includes('<th>供应商名称</th>'));
+ assert.ok(!elements.page.innerHTML.includes('<th>接口名称</th>'));
+});test('new bank API and internal manual queries write different supplier-call source metadata',()=>{
  const {run}=setup();
  run('submitQuery('+queryForm('今日已同步更新')+')');
  assert.equal(run('state.supplierlogs[0].sourceType'),'bank_api');
@@ -513,16 +511,17 @@ test('new bank API and internal manual queries write different supplier-call sou
  assert.equal(run('state.supplierlogs[0].sourceBankName'),null);
  assert.equal(run('state.supplierlogs[0].sourceOperator'),undefined);
 });
-test('supplier call table and export use supplier name and API name',()=>{
+test('supplier call table and export use source bank rather than supplier/API names',()=>{
  const {run,elements}=setup();
  run("go('supplierlog')");
  const page=elements.page.innerHTML;
- for(const label of ['企业名称','税号','供应商名称','接口名称'])assert.ok(page.includes('<th>'+label+'</th>'));
+ for(const label of ['企业名称','税号','所属银行'])assert.ok(page.includes('<th>'+label+'</th>'));
+ assert.ok(!page.includes('<th>供应商名称</th>'));
+ assert.ok(!page.includes('<th>接口名称</th>'));
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
- assert.deepEqual(rows[0],['2026-12-16 10:15:01','中企数源','企业 VIN 数据批量推送','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
- assert.deepEqual(rows[2],['2026-12-16 09:40:00','中企数源','企业 VIN 数据批量推送','示例汽车销售有限公司','91360100MA1DEMO001',1,'供应商接口请求失败（历史演示数据已按供应商接口规范归一）','失败']);
-});
-test('supplier detail hides unavailable config/request IDs and operator identity when there is no login',()=>{
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','—','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
+});test('supplier detail hides unavailable config/request IDs and operator identity when there is no login',()=>{
  const {run,elements}=setup();
  run("detail('supplier','SL-003')");
  const body=elements['dialog-body'].innerHTML;
@@ -539,8 +538,7 @@ test('legacy supplier calls are linked to a bank only when request payload and t
  assert.equal(next.run("supplierSourceLabel(state.supplierlogs.find(x=>x.id==='SL-001'))"),'银行接口调用');
  assert.equal(next.run("supplierSourceBank(state.supplierlogs.find(x=>x.id==='SL-001'))"),'九江银行');
  assert.equal(next.run("supplierSourceLabel(state.supplierlogs.find(x=>x.id==='SL-003'))"),'来源待确认');
-});
-test('daily KPI counts use local calendar day while cumulative counts retain all log records',()=>{
+});test('daily KPI counts use local calendar day while cumulative counts retain all log records',()=>{
  const {run}=setup();
  run("state.banklogs.forEach(x=>x.time='2000-01-01 00:00:00');state.supplierlogs.forEach(x=>x.time='2000-01-01 00:00:00');state.banklogs[0].time=day()+' 10:00:00';state.banklogs[1].time=day()+' 10:10:00';state.banklogs[0].response={code:3001,msg:'失败'};state.supplierlogs[0].time=day()+' 10:15:00';state.supplierlogs[0].response={code:2001,msg:'失败'}");
  assert.equal(run('bankQueryVinCount()'),7);

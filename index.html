@@ -293,8 +293,8 @@ function invoice(){
   ['异常调用累计次数',exceptionCallCount(),'银行接口 + 供应商接口失败记录']
  ];
  const metrics='<div class="summary-stats">'+stats.map(([n,v,t])=>'<div class="summary-stat"><span>'+n+'</span><strong>'+v+'</strong><small>'+t+'</small></div>').join('')+'</div>';
- const all=state.invoices.filter(x=>match(x.vin,'vin')&&match(x.company+' '+x.tax,'company')&&eq(x.result,'result')&&eq(x.status,'status')&&eq(x.lockIn,'lockIn'));const rows=pagination(all);
- return heading('发票查询','内部发票数据工作台：管理平台已获取并保存的企业发票档案，支持手动发起查询并更新最新数据',btn('手动发起查询','new-query','','btn primary'))+metrics+'<section class="panel">'+filterForm(input('vin','车辆 VIN','输入 VIN')+input('company','企业名称 / 税号','输入企业或税号')+select('result','最近获取结果',['已返回发票数据','已返回历史数据'])+select('status','发票状态',['正常','红冲','作废','已红冲-部分','未知'])+select('lockIn','授权/同步状态',['今日已同步更新','今日未授权，展示为历史数据']))+'<div class="toolbar" style="margin-bottom:12px"><span class="muted">筛选仅查询平台已保存的发票档案；手动发起查询用于获取最新发票信息。车辆档案按企业税号 + VIN 组合维度管理。</span><div class="space"></div>'+btn('导出','export')+'</div>'+table(['VIN','企业名称','发票种类','发票状态','最近获取结果','授权/同步状态','开票日期','操作'],rows.map(x=>[esc(x.vin),'<strong>'+esc(x.company)+'</strong>',esc(x.type),badge(x.status),badge(x.result),badge(x.lockIn),esc(x.date),btn('详情','invoice-detail',x.id,'link')]))+footer()+'</section>'
+ const all=state.invoices.filter(x=>match(x.vin,'vin')&&match(x.company+' '+x.tax,'company')&&eq(x.status,'status')&&eq(x.lockIn,'lockIn'));const rows=pagination(all);
+ return heading('发票查询','内部发票数据工作台：管理平台已获取并保存的企业发票档案，支持手动发起查询并更新最新数据',btn('手动发起查询','new-query','','btn primary'))+metrics+'<section class="panel">'+filterForm(input('vin','车辆 VIN','输入 VIN')+input('company','企业名称 / 税号','输入企业或税号')+select('status','发票状态',['正常','红冲','作废','已红冲-部分','未知'])+select('lockIn','授权/同步状态',['今日已同步更新','今日未授权，展示为历史数据']))+'<div class="toolbar" style="margin-bottom:12px"><span class="muted">筛选仅查询平台已保存的发票档案；手动发起查询用于获取最新发票信息。车辆档案按企业税号 + VIN 组合维度管理。</span><div class="space"></div>'+btn('导出','export')+'</div>'+table(['VIN','企业名称','发票种类','发票状态','授权/同步状态','开票日期','操作'],rows.map(x=>[esc(x.vin),'<strong>'+esc(x.company)+'</strong>',esc(x.type),badge(x.status),badge(x.lockIn),esc(x.date),btn('详情','invoice-detail',x.id,'link')]))+footer()+'</section>'
 }
 function requestGroups(x){
  if(Array.isArray(x.request))return x.request;
@@ -412,7 +412,7 @@ function detail(type,key){
  const map={invoice:state.invoices,bank:state.banklogs,supplier:state.supplierlogs};
  const x=map[type]?.find(r=>r.id===key);if(!x)return;
  if(type==='invoice'){
-  modal('车辆发票详情',kv({'VIN':x.vin,'企业名称':x.company,'税号':x.tax,'发票种类':x.type,'发票状态':x.status,'最近获取结果':x.result,'开票日期':x.date,'供应商授权/同步状态（lockIn）':x.lockIn,'最近记录时间':x.updated,'数据来源':x.source})+'<h3>历史查询快照</h3>'+(x.history.length?json(x.history):'<p class="muted">暂无历史快照</p>'));
+  modal('车辆发票详情',kv({'VIN':x.vin,'企业名称':x.company,'税号':x.tax,'发票种类':x.type,'发票状态':x.status,'开票日期':x.date,'供应商授权/同步状态（lockIn）':x.lockIn,'最近记录时间':x.updated,'数据来源':x.source})+'<h3>历史查询快照</h3>'+(x.history.length?json(x.history):'<p class="muted">暂无历史快照</p>'));
  }else if(type==='bank'){
   const response=x.response&&typeof x.response.code==='number'?x.response:null;
   const requestRows=requestGroups(x).map(group=>[esc(group.companyName),esc(group.taxNumber),Array.isArray(group.vinList)?group.vinList.length:0,esc((group.vinList||[]).join('、'))]);
@@ -556,7 +556,7 @@ function downloadCsv(filename,headers,rows){
 function bankExportRows(rows){return rows.map(x=>[x.time,x.bank||'—',bankCompanyExportColumn(x,'companyName'),bankCompanyExportColumn(x,'taxNumber'),requestVinCount(x),bankDisplayResult(x)])}
 function supplierCompanyExportColumn(x,field){return bankCompanyEntries(x).map(g=>g[field]||'—').join('；')||'—'}
 function supplierExportRows(rows){return rows.map(x=>[x.time,supplierSourceBank(x),x.supplier||'—',supplierCompanyExportColumn(x,'companyName'),supplierCompanyExportColumn(x,'taxNumber'),requestVinCount(x),x.response?.msg??'—',supplierResult(x)])}
-function exportCsv(){const keys=['vin','company','tax','type','status','result','lockIn','date','updated'];downloadCsv('invoice-demo.csv',['VIN','企业名称','税号','发票种类','发票状态','查询结果','授权/同步状态','开票日期','记录时间'],shown.map(x=>keys.map(k=>x[k])))}
+function exportCsv(){const keys=['vin','company','tax','type','status','lockIn','date','updated'];downloadCsv('invoice-demo.csv',['VIN','企业名称','税号','发票种类','发票状态','授权/同步状态','开票日期','记录时间'],shown.map(x=>keys.map(k=>x[k])))}
 function exportBankCsv(){downloadCsv('bank-query-records.csv',['查询时间','所属银行','企业名称','税号','VIN 总数','查询结果'],bankExportRows(shown))}
 function exportSupplierCsv(){downloadCsv('supplier-call-records.csv',['平台调用时间','所属银行','供应商名称','企业名称','税号','VIN 总数','响应 msg','调用结果'],supplierExportRows(shown))}
 document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,k=b.dataset.id||'';if(a==='nav')go(k);else if(a==='close')$('dialog').close();else if(a==='reset-filter'){filters={};offset=0;render()}else if(a==='prev'){offset=Math.max(0,offset-1);render()}else if(a==='next'){offset=Math.min(Math.max(0,Math.ceil(shown.length/10)-1),offset+1);render()}else if(a==='tab'){tab=k;render()}else if(a==='new-query'||a==='bank-query')queryForm(a==='bank-query');else if(a.endsWith('-detail'))detail(a.split('-')[0],k);else if(a==='edit-config')configForm(k);else if(a==='toggle-config'){const x=state[tab].find(r=>r.id===k);if(x){x.enabled=!x.enabled;save();render();notify('启停状态已更新')}}else if(a==='export')exportCsv();else if(a==='export-bank')exportBankCsv();else if(a==='export-supplier')exportSupplierCsv();else if(a==='reset-demo'&&confirm('清除当前浏览器演示操作并恢复初始数据？')){state=seed();save();go('invoice');notify('演示数据已重置')}});

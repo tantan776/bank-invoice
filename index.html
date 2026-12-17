@@ -274,7 +274,11 @@ state.suppliers.forEach(x=>{
 state.supplierlogs.forEach(x=>{
  x.type='获取企业 VIN 状态';
  x.endpoint=supplierUrl(state.suppliers.find(s=>s.name===x.supplier)||{});
- // 保留供应商原始业务响应及 data 明细；业务 code 不等同于 HTTP 状态码。
+ // 仅将旧原型误写的 HTTP 风格错误码恢复为供应商文档中的业务 code。
+ const legacyCode=Number(x.response?.code);
+ const legacyMap={403:2001,401:2002,402:2003};
+ if(legacyMap[legacyCode]&&x.response){x.response={...x.response,code:legacyMap[legacyCode]};x.httpStatus=200;}
+ // 保留供应商原始 data 明细；业务 code 不等同于 HTTP 状态码。
 });
 
 let page='invoice',tab='banks',filters={},offset=0,shown=[],toastTimer;
@@ -488,9 +492,9 @@ function submitQuery(form){
  const time=stamp();
  const request=[{companyName,taxNumber,vinList:vins}];
  const errorScenarios={
-  vendor403:{code:403,httpStatus:403,msg:'身份校验失败'},
-  vendor401:{code:401,httpStatus:401,msg:'未开通接口权限'},
-  vendor402:{code:402,httpStatus:402,msg:'该接口访问次数已达上限'}
+  vendor403:{code:2001,httpStatus:200,msg:'身份校验失败'},
+  vendor401:{code:2002,httpStatus:200,msg:'未开通接口权限'},
+  vendor402:{code:2003,httpStatus:200,msg:'该接口访问次数已达上限'}
  };
  let response=null,status='失败',msg='未配置可用供应商',lockIn='',httpStatus=null,noInvoiceData=false;
  if(supplier&&errorScenarios[scenario]){
@@ -500,7 +504,7 @@ function submitQuery(form){
   httpStatus=error.httpStatus;
  }else if(supplier&&scenario==='transport'){
   msg='供应商接口暂时无法连接，请稍后重试';
-  httpStatus=502;
+  httpStatus=null;
  }else if(supplier){
   status='成功';
   httpStatus=200;

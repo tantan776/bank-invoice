@@ -464,7 +464,7 @@ test('bank and supplier log pages share the filter layout and expose role-approp
  assert.ok(!elements.page.innerHTML.includes('HTTP 状态'));
  assert.ok(elements.page.innerHTML.includes('响应 msg'));
  assert.ok(!elements.page.innerHTML.includes('<th>供应商名称</th>'));
- assert.ok(elements.page.innerHTML.includes('中企数源'));
+ assert.ok(!elements.page.innerHTML.includes('<th>供应商名称</th>'));
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
  assert.equal(rows.length,5);
  assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
@@ -519,8 +519,8 @@ test('supplier call table and export replace interface/group columns with reques
  for(const label of ['企业名称','税号'])assert.ok(page.includes('<th>'+label+'</th>'));
  for(const label of ['接口名称','企业组数'])assert.ok(!page.includes('<th>'+label+'</th>'));
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
- assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
- assert.deepEqual(rows[2],['2026-12-16 09:40:00','—','中企数源','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','—','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
 });
 test('supplier detail hides unavailable config/request IDs and operator identity when there is no login',()=>{
  const {run,elements}=setup();
@@ -550,10 +550,10 @@ test('daily KPI counts use local calendar day while cumulative counts retain all
 });
 test('bank credentials include masked appKey and Secret fields with one shared reveal control',()=>{
  const {run,elements}=setup();
- run("go('settings')");
+ run("state.banks[0].appKey='sk-7f016123456789a777';state.banks[0].secret='secret-value-123456789';go('settings')");
  const page=elements.page.innerHTML;
  for(const label of ['银行名称','appKey','状态'])assert.ok(page.includes(label),label);
- assert.ok(page.includes('未配置'));
+ assert.ok(page.includes('sk-7f016*****a777'));
  run("configForm('B1')");
  const form=elements['dialog-body'].innerHTML;
  assert.ok(form.includes('name="appKey"'));
@@ -565,9 +565,9 @@ test('bank credentials include masked appKey and Secret fields with one shared r
  assert.ok(html.includes("fields.forEach(x=>{if(reveal)"));
  assert.ok(form.includes('data-action="toggle-credentials"'));
  assert.ok(form.includes('显示全部'));
- run("saveConfig({dataset:{id:'B1'},values:{name:'九江银行',appKey:'demo-app-key',secret:'demo-secret'}})");
- assert.equal(run("state.banks[0].appKey"),'demo-app-key');
- assert.equal(run("state.banks[0].secret"),'demo-secret');
+ run("saveConfig({dataset:{id:'B1'},elements:{appKey:{dataset:{masked:'1'}},secret:{dataset:{masked:'1'}}},values:{name:'九江银行',appKey:'sk-7f016*****a777',secret:'••••••••'}})");
+ assert.equal(run("state.banks[0].appKey"),'sk-7f016123456789a777');
+ assert.equal(run("state.banks[0].secret"),'secret-value-123456789');
 });
 test('failed API calls are counted from their respective logs, not manually managed exceptions',()=>{
  const {run,elements}=setup();

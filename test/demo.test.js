@@ -558,7 +558,11 @@ test('bank credentials include masked appKey and Secret fields with one shared r
  const form=elements['dialog-body'].innerHTML;
  assert.ok(form.includes('name="appKey"'));
  assert.ok(form.includes('name="secret"'));
- assert.equal((form.match(/type="password"/g)||[]).length,2);
+ assert.equal((form.match(/data-credential="1"/g)||[]).length,2);
+ assert.equal((form.match(/data-masked="1"/g)||[]).length,2);
+ assert.ok(form.includes('*****'));
+ assert.ok(html.includes("e.stopPropagation()"));
+ assert.ok(html.includes("fields.forEach(x=>{if(reveal)"));
  assert.ok(form.includes('data-action="toggle-credentials"'));
  assert.ok(form.includes('显示全部'));
  run("saveConfig({dataset:{id:'B1'},values:{name:'九江银行',appKey:'demo-app-key',secret:'demo-secret'}})");

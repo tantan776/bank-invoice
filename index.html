@@ -245,8 +245,8 @@ function seed(){
   banks:[{id:'B1',name:'九江银行',appKey:'',secret:'',enabled:true}],
   suppliers:[{id:'S1',name:'中企数源',baseUrl:'https://mhm.lemonstea.com',endpoint:'/api/v1/data/vin',authMethod:'HMAC-SHA256',credentialAlias:'中企数源专属凭证（演示）',credentialStatus:'演示占位（未接真实鉴权）',enabled:true}],
   banklogs:[
-   {id:'RQ-001',bank:'九江银行',time:'2026-12-16 10:15:00',request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],httpStatus:200,xRequestId:null,response:{code:200,msg:'操作成功'}}, 
-   {id:'RQ-002',bank:'九江银行',time:'2026-12-16 10:20:00',request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],httpStatus:200,xRequestId:null,response:{code:200,msg:'操作成功'}},
+   {id:'RQ-001',bank:'九江银行',time:'2026-12-16 10:15:00',request:[{companyName:companyA.name,taxNumber:companyA.tax,vinList:invoices.slice(0,2).map(x=>x.vin)}],httpStatus:200,xRequestId:null,response:responseA}, 
+   {id:'RQ-002',bank:'九江银行',time:'2026-12-16 10:20:00',request:[{companyName:companyB.name,taxNumber:companyB.tax,vinList:[invoices[5].vin]}],httpStatus:200,xRequestId:null,response:responseB},
    ...bankFailureExamples()
   ],
   supplierlogs:[
@@ -402,7 +402,7 @@ function inferSupplierSource(log){
   log.sourceCredentialId=match.appKeyConfigId||bank?.id||null;
   log.bankRequestId=match.id;
  }else{
-  log.sourceType='internal_manual';
+  log.sourceType='unknown';
   log.sourceBankId=null;
   log.sourceBankName=null;
  }
@@ -588,7 +588,7 @@ function submitQuery(form){
   state.supplierlogs.unshift({id:id('SL'),time,supplier:supplier.name,endpoint:supplierUrl(supplier),type:'获取企业 VIN 状态',sourceType:bank?'bank_api':'internal_manual',sourceBankId:bank?bank.id:null,sourceBankName:bank?bank.name:null,sourceCredentialId:bank?bank.id:null,bankRequestId:bank?requestId:null,httpStatus:supplierHttpStatus,xRequestId:null,request,response});
  }
  if(bank){
-  const bankResponse=status==='成功'?{code:200,msg:'操作成功'}:null;
+  const bankResponse=status==='成功'?response:null;
   state.banklogs.unshift({id:requestId,bank:bank.name,bankId:bank.id,appKeyConfigId:bank.id,time,request,httpStatus:bankResponse?200:null,xRequestId:null,response:bankResponse});
  }
  save();$('dialog').close();render();

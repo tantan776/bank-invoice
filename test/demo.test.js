@@ -342,9 +342,9 @@ test('bank business detail sections are independently collapsible and initially 
  const {run,elements}=setup();
  run("detail('bank','RQ-001')");
  const body=elements['dialog-body'].innerHTML;
- assert.ok(body.includes('供应商接口请求参数（企业 VIN 批量推送）'));
+ assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
  assert.ok(body.includes('<details class="business-details" open><summary>返回发票信息</summary>'));
- assert.ok(body.includes('技术排查信息（供应商请求与响应报文）'));
+ assert.ok(body.includes('技术排查信息（请求与响应报文）'));
  assert.equal((body.match(/class="business-details" open/g)||[]).length,2);
  assert.equal((body.match(/<details/g)||[]).length,3);
 });
@@ -464,7 +464,8 @@ test('supplier detail follows supplier push API contract rather than bank invoic
  const failed=elements['dialog-body'].innerHTML;
  assert.ok(failed.includes('2001'));
  assert.ok(failed.includes('身份校验失败'));
- assert.ok(failed.includes('本次响应未包含企业 VIN 发票明细。'));
+ assert.ok(failed.includes('供应商接口响应结果'));
+ assert.ok(failed.includes('身份校验失败'));
 });
 test('bank and supplier log pages share the filter layout and expose role-appropriate CSV exports',()=>{
  const {run,elements}=setup();

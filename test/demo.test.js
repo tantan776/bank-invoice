@@ -231,7 +231,8 @@ test('successful manual query with an empty invoice list leaves the archive unch
  assert.equal(run('state.invoices.length'),invoiceCount);
  assert.equal(run('state.supplierlogs.length'),supplierCount+1);
  assert.equal(run('state.supplierlogs[0].response.code'),200);
- assert.equal(run('state.supplierlogs[0].response.data[0].list.length'),0);
+ assert.equal(run('state.supplierlogs[0].response.data'),undefined);
+ assert.equal(run('state.supplierlogs[0].response.msg'),'操作成功');
  assert.equal(run('supplierResult(state.supplierlogs[0])'),'成功');
  assert.equal(elements.toast.textContent,'查询成功，暂无发票明细');
 });
@@ -274,7 +275,7 @@ test('lockIn historical-data status is successful response, not enterprise-manag
  const errorCount=run('exceptionCallCount()');
  run('submitQuery('+queryForm('今日未授权，展示为历史数据')+')');
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'成功');
- assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日未授权，展示为历史数据');
+ assert.equal(run('state.supplierlogs[0].response.msg'),'操作成功');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回历史数据');
  assert.equal(run('exceptionCallCount()'),errorCount);
 });
@@ -341,9 +342,9 @@ test('bank business detail sections are independently collapsible and initially 
  const {run,elements}=setup();
  run("detail('bank','RQ-001')");
  const body=elements['dialog-body'].innerHTML;
- assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
+ assert.ok(body.includes('供应商接口请求参数（企业 VIN 批量推送）'));
  assert.ok(body.includes('<details class="business-details" open><summary>返回发票信息</summary>'));
- assert.ok(body.includes('<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary>'));
+ assert.ok(body.includes('技术排查信息（供应商请求与响应报文）'));
  assert.equal((body.match(/class="business-details" open/g)||[]).length,2);
  assert.equal((body.match(/<details/g)||[]).length,3);
 });
@@ -354,7 +355,6 @@ test('bank detail exposes request and response JSON bodies, not standalone trace
  assert.ok(body.includes('请求 Body（JSON）'));
  assert.ok(body.includes('响应 Body（JSON）'));
  assert.ok(body.includes('响应 Body（JSON）'));
- assert.ok(!body.includes('返回发票信息'));
  assert.ok(body.includes('companyName'));
  assert.ok(body.includes('code')&&body.includes('200'));
  assert.ok(body.includes('响应 code'));
@@ -443,7 +443,10 @@ test('supplier detail follows supplier push API contract rather than bank invoic
   for(const unavailable of ['银行接入配置 ID','关联银行请求 ID','内部操作人'])assert.ok(!body.includes(unavailable),unavailable);
  for(const hidden of ['lockIn','fpzl','fpzt','kprq','发票种类','发票状态','开票日期'])assert.ok(!body.includes(hidden),hidden);
  assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
- assert.ok(body.includes('<details class="business-details" open><summary>供应商返回数据</summary>'));
+ assert.ok(body.includes('供应商接口响应结果'));
+ assert.ok(body.includes('该推送接口成功响应仅包含 code、msg'));
+ assert.ok(body.includes('code（业务状态码）'));
+ assert.ok(body.includes('msg（处理提示）'));
  assert.ok(body.includes('<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary>'));
  assert.ok(body.includes('请求 Body（JSON 数组）'));
  assert.ok(body.includes('/api/v1/invoice/vin/batch/push'));
@@ -451,8 +454,8 @@ test('supplier detail follows supplier push API contract rather than bank invoic
  assert.ok(body.includes('响应 Body（JSON）'));
  assert.ok(!body.includes('鉴权说明'));
  assert.ok(!body.includes('接口错误码'));
- assert.ok(!body.includes('appKey、timestamp、nonce、sign'));
- assert.ok(!body.includes('HMAC-SHA256'));
+ assert.ok(body.includes('appKey、timestamp、nonce、sign'));
+ assert.ok(body.includes('HMAC-SHA256'));
  assert.ok(!body.includes('secret 不在原型中展示'));
  assert.equal((body.match(/class="business-details" open/g)||[]).length,2);
  assert.equal((body.match(/<details/g)||[]).length,3);

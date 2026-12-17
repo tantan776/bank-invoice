@@ -56,7 +56,7 @@ test('V0.8 log pages preserve shared filter and export layout',()=>{
 });
 test('V0.8 uses consistent line icons and a compact desktop filter row',()=>{
  const {run,elements}=setup();
- assert.equal((elements.nav.innerHTML.match(/<svg class="menu-svg"/g)||[]).length,4);
+ assert.equal((elements.nav.innerHTML.match(/<svg class="menu-svg"/g)||[]).length,5);
  assert.ok(!elements.nav.innerHTML.includes('⌕'));
  assert.ok(!elements.nav.innerHTML.includes('▤'));
  assert.ok(!elements.nav.innerHTML.includes('⇄'));

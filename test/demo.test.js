@@ -15,7 +15,10 @@ function setup(saved=null){
  }
  const context=vm.createContext({
   document:{getElementById:k=>elements[k]??=( {innerHTML:'',textContent:'',open:false,showModal(){this.open=true},close(){this.open=false}}),addEventListener(){}},
-  localStorage:{getItem(){return saved},setItem(){}},
+  localStorage:{getItem(k){if(k==='bank-invoice-demo-v3-users')return JSON.stringify([{id:'TEST-ADMIN',name:'测试管理员',phone:'13800000000',role:'superadmin',passwordHash:'test-hash',createdAt:'2026-12-17'}]);return saved},setItem(){}},
+  sessionStorage:{getItem(){return 'TEST-ADMIN'},setItem(){},removeItem(){}},
+  TextEncoder:require('node:util').TextEncoder,
+  crypto:require('node:crypto').webcrypto,
   setTimeout(){},clearTimeout(){},FormData:MockFormData
  });
  vm.runInContext(script,context);
@@ -36,7 +39,7 @@ test('V0.8 adopts a light enterprise-console shell without changing the four bus
  const {run,elements}=setup();
  run("go('banklog')");
  run("go('supplierlog')");
- assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,4);
+ assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,5);
 });
 test('V0.8 log pages preserve shared filter and export layout',()=>{
  const {run,elements}=setup();
@@ -125,7 +128,7 @@ test('V1.0 improves list typography and row spacing to match the supplied refere
 test('four menu pages render; standalone exception management is removed',()=>{
  const {run,elements}=setup();
  assert.ok(elements.page.innerHTML.includes('发票查询'));
- assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,4);
+ assert.equal((elements.nav.innerHTML.match(/data-action="nav"/g)||[]).length,5);
  for(const menu of ['invoice','banklog','supplierlog','settings']){
   run('go('+JSON.stringify(menu)+')');
   assert.ok(elements.page.innerHTML.length>100,menu+' should render');
@@ -623,4 +626,22 @@ test('platform branding uses the Changjiu invoice logo and title',()=>{
  assert.ok(html.includes('assets/changjiu-logo.svg'));
  assert.ok(html.includes('<strong>长久发票服务平台</strong>'));
  assert.ok(!html.includes('<div class="logo">票</div>'));
+});
+
+
+test('login and personnel management expose first-admin setup and restricted edit fields',()=>{
+ assert.ok(html.includes('首次使用，请创建首位超级管理员'));
+ assert.ok(html.includes('id="login-form"'));
+ assert.ok(html.includes('id="setup-form"'));
+ const {run,elements}=setup();
+ run("go('people')");
+ assert.ok(elements.page.innerHTML.includes('人员信息'));
+ run("userForm('TEST-ADMIN','edit')");
+ const edit=elements['dialog-body'].innerHTML;
+ assert.ok(edit.includes('name=\"name\"'));
+ assert.ok(edit.includes('name=\"phone\"'));
+ assert.ok(!edit.includes('name=\"role\"'));
+ assert.ok(!edit.includes('name=\"password\"'));
+ run("userForm('TEST-ADMIN','reset')");
+ assert.ok(elements['dialog-body'].innerHTML.includes('name=\"password\"'));
 });

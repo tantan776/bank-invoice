@@ -534,7 +534,7 @@ function submitQuery(form){
 
 function configForm(key){
  const x=state.banks.find(r=>r.id===key)||{};
- const field=(n,title,v,placeholder='')=>'<label>'+title+'<input type="password" name="'+n+'" value="'+esc(v||'')+'" placeholder="'+esc(placeholder)+'" autocomplete="off" required></label>';
+ const field=(n,title,v,placeholder='')=>'<label>'+title+'<input type="'+(n==='name'?'text':'password')+'" name="'+n+'" value="'+esc(v||'')+'" placeholder="'+esc(placeholder)+'" autocomplete="off" required></label>';
  const credentials='<div class="credential-actions">'+btn('显示全部','toggle-credentials','','btn')+'</div><div class="fields">'+field('name','银行名称',x.name)+field('appKey','appKey',x.appKey,'请输入银行 appKey')+field('secret','Secret',x.secret,'请输入银行 Secret')+'</div>';
  modal(key?'编辑银行配置':'新增银行','<form id="config-form" data-id="'+esc(key)+'">'+credentials+'<button type="submit" class="btn primary">保存配置</button></form>');
 }

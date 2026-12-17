@@ -284,7 +284,7 @@ state.suppliers.forEach(x=>{
  x.endpoint=supplierApiPath;
  x.authMethod='HMAC-SHA256';
 });
-function supplierTaxMasked(value){const s=String(value||'');return s.length>8?s.slice(0,3)+'****'+s.slice(-4):s;}
+function supplierTaxMasked(value){const s=String(value||'');return s.length>9?s.slice(0,3)+'****'+s.slice(-6):s;}
 function supplierDemoResponse(log,lockIn){
  const data=requestGroups(log).map(group=>({
   companyName:group.companyName,
@@ -488,7 +488,7 @@ function detail(type,key){
  }else if(type==='bank'){
   const response=x.response&&typeof x.response.code==='number'?x.response:null;
   const requestRows=requestGroups(x).map(group=>[esc(group.companyName),esc(group.taxNumber),Array.isArray(group.vinList)?group.vinList.length:0,esc((group.vinList||[]).join('、'))]);
-  const requestSection='<details class="business-details" open><summary>请求企业及车辆</summary>'+table(['企业名称','税号','VIN 数量','VIN 列表'],requestRows)+'</details>';
+  const requestSection='<details class="business-details" open><summary>请求企业及车辆</summary>'+table(['companyName（企业名称）','taxNumber（纳税人识别号）','VIN 数量','vinList（VIN 列表）'],requestRows)+'</details>';
   const responseSection='<details class="business-details" open><summary>返回发票信息</summary>'+(response&&Array.isArray(response.data)?table(['企业名称','税号','授权/同步状态','VIN','发票种类','发票状态','开票日期'],bankResponseRows(x)):response?'<div class="note">本次响应未包含发票明细。</div>':'<div class="note">未取得平台响应，暂无发票明细。</div>')+'</details>';
   const tech='<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary><h3>请求 Body（JSON）</h3>'+json(requestGroups(x))+'<h3>响应 Body（JSON）</h3>'+(x.response?json(x.response):'<p class="muted">未取得平台响应体。</p>')+'</details>';
   modal('银行查询详情',kv({'查询时间':x.time,'企业名称':bankCompanySummary(x),'VIN 总数':requestVinCount(x),'查询结果':bankDisplayResult(x),'响应 code':response?.code??'—','处理提示信息':response?.msg??'暂未取得平台响应'})+requestSection+responseSection+tech+'<div class="note">如需平台协助排查，可将请求与响应报文提供给平台运维。</div>');
@@ -499,7 +499,7 @@ function detail(type,key){
   const requestRows=requestGroups(x).map(group=>[esc(group.companyName),esc(group.taxNumber),Array.isArray(group.vinList)?group.vinList.length:0,esc((group.vinList||[]).join('、'))]);
   const requestSection='<details class="business-details" open><summary>请求企业及车辆</summary>'+table(['企业名称','税号','VIN 数量','VIN 列表'],requestRows)+'</details>';
   const responseRows=supplierResponseRows(x);
-  const responseSection='<details class="business-details" open><summary>返回发票信息</summary>'+(response?table(['响应 code（业务状态码）','响应 msg（提示信息）'],[[esc(response.code??'—'),esc(response.msg??'—')]])+(responseRows.length?table(['企业名称','税号','授权/同步状态','VIN','发票种类','发票状态','开票日期'],responseRows):'<div class="note">本次响应未包含发票明细。</div>'):'<div class="note">未取得供应商响应，暂无发票明细。</div>')+'</details>';
+  const responseSection='<details class="business-details" open><summary>返回发票信息</summary>'+(response?table(['响应 code（业务状态码）','响应 msg（提示信息）'],[[esc(response.code??'—'),esc(response.msg??'—')]])+(responseRows.length?table(['companyName（企业名称）','taxNumber（纳税人识别号）','lockIn（授权/同步状态）','vin（VIN）','fpzl（发票种类）','fpzt（发票状态）','kprq（开票日期）'],responseRows):'<div class="note">本次响应未包含发票明细。</div>'):'<div class="note">未取得供应商响应，暂无发票明细。</div>')+'</details>';
   const tech='<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary><h3>请求行与 Header</h3><pre>POST '+esc(endpoint)+'\\nContent-Type: application/json\\nCharset: UTF-8\\nappKey: [已配置值，脱敏]\\ntimestamp: [13 位毫秒时间戳]\\nnonce: [本次请求随机值]\\nsign: [HMAC-SHA256 + Base64 签名值]\\n\\n签名规则：Base64(HMAC-SHA256(Secret, appKey + timestamp + nonce))\\nSecret 仅作为 HMAC 密钥，不参与拼接，也不随请求发送。\\nHTTP 状态码：'+esc(x.httpStatus??'—')+'</pre><h3>Request Body（JSON 数组）</h3>'+json(requestGroups(x))+'<h3>Response Body（JSON）</h3>'+(response?json(response):'<p class="muted">未取得供应商响应体。</p>')+'</details>';
   modal('供应商调用详情',kv({'平台调用时间':x.time,'企业名称':bankCompanySummary(x),'VIN 总数':requestVinCount(x),'调用结果':supplierResult(x),'响应 code':response?.code??'—','处理提示信息':response?.msg??'暂未取得供应商响应'})+requestSection+responseSection+tech);
  }
@@ -511,11 +511,9 @@ function queryForm(bank){
  const scenarios=[
   ['今日已同步更新','今日已同步更新（成功返回发票明细）'],
   ['今日未授权，展示为历史数据','今日未授权，展示为历史数据（成功返回历史数据）'],
-  ['empty','查询成功，但无发票明细'],
   ['vendor403','供应商接口错误响应（403：身份校验失败）'],
   ['vendor401','供应商接口错误响应（401：未开通接口权限）'],
   ['vendor402','供应商接口错误响应（402：该接口访问次数已达上限）'],
-  ['transport','供应商网络/网关异常（未取得响应）']
  ];
  const body=(bank?'<div class="note">'+intro+'</div>':'')
   +'<form id="query-form" data-bank="'+(bank?'yes':'no')+'">'
@@ -546,23 +544,17 @@ function submitQuery(form){
   vendor401:{code:401,httpStatus:401,msg:'未开通接口权限'},
   vendor402:{code:402,httpStatus:402,msg:'该接口访问次数已达上限'}
  };
- let response=null,status='失败',msg='未配置可用供应商',lockIn='',httpStatus=null,noInvoiceData=false;
+ let response=null,status='失败',msg='未配置可用供应商',lockIn='',httpStatus=null;
  if(supplier&&errorScenarios[scenario]){
   const error=errorScenarios[scenario];
   msg=error.msg;
   response={code:error.code,msg:error.msg};
   httpStatus=error.httpStatus;
- }else if(supplier&&scenario==='transport'){
-  msg='供应商接口暂时无法连接，请稍后重试';
-  httpStatus=null;
  }else if(supplier){
   status='成功';
   httpStatus=200;
   lockIn=scenario==='今日未授权，展示为历史数据'?'今日未授权，展示为历史数据':'今日已同步更新';
-  if(scenario==='empty'){
-   noInvoiceData=true;
-  }else{
-   const invoiceTypes=['机动车销售统一发票','数电纸质发票-机动车销售统一发票','数电发票-增值税专用发票','数电发票-二手车销售统一发票'];
+  const invoiceTypes=['机动车销售统一发票','数电纸质发票-机动车销售统一发票','数电发票-增值税专用发票','数电发票-二手车销售统一发票'];
    const invoiceStatuses=['正常','红冲','作废','已红冲-部分','未知'];
    vins.forEach((vin,index)=>{
     let inv=state.invoices.find(x=>x.tax===taxNumber&&x.vin===vin);
@@ -580,15 +572,14 @@ function submitQuery(form){
     inv.date=inv.date&&inv.date!=='—'?inv.date:(old?'2026-11-20':day());
     inv.lockIn=lockIn;inv.result=old?'已返回历史数据':'已返回发票数据';inv.updated=time;inv.source=supplier.name;
    });
-  }
   const responseData=request.map(group=>({
    companyName:group.companyName,
    taxNumber:supplierTaxMasked(group.taxNumber),
    lockIn,
-   list:(scenario==='empty'?[]:group.vinList.map(vin=>{
+   list:group.vinList.map(vin=>{
     const inv=state.invoices.find(item=>item.vin===vin&&item.tax===group.taxNumber);
     return {vin,fpzl:inv?.type||'未知',fpzt:inv?.status||'未知',kprq:inv?.date||'—'};
-   }))
+   })
   }));
   response={code:200,msg:'操作成功',data:responseData};
  }
@@ -603,7 +594,6 @@ function submitQuery(form){
  save();$('dialog').close();render();
  if(!supplier)notify('未配置可用供应商，暂无法发起查询');
  else if(status==='失败')notify('查询失败：'+(response?.msg||msg));
- else if(noInvoiceData)notify('查询成功，暂无发票明细');
  else if(lockIn==='今日未授权，展示为历史数据')notify('查询成功，已更新为供应商返回的历史数据');
  else notify(bank?'模拟查询成功':'查询成功，发票档案已更新');
 }

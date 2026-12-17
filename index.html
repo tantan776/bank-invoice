@@ -584,7 +584,7 @@ function downloadCsv(filename,headers,rows){
 }
 function bankExportRows(rows){return rows.map(x=>[x.time,x.bank||'—',bankCompanyExportColumn(x,'companyName'),bankCompanyExportColumn(x,'taxNumber'),requestVinCount(x),bankDisplayResult(x)])}
 function supplierCompanyExportColumn(x,field){return bankCompanyEntries(x).map(g=>g[field]||'—').join('；')||'—'}
-function supplierExportRows(rows){return rows.map(x=>[x.time,supplierSourceBank(x),supplierCompanyExportColumn(x,'companyName'),supplierCompanyExportColumn(x,'taxNumber'),requestVinCount(x),x.response?.msg??'—',supplierResult(x)])}
+function supplierExportRows(rows){return rows.map(x=>[x.time,x.supplier||'中企数源',x.type||'企业 VIN 数据批量推送',supplierCompanyExportColumn(x,'companyName'),supplierCompanyExportColumn(x,'taxNumber'),requestVinCount(x),x.response?.msg??'—',supplierResult(x)])}
 function exportCsv(){const keys=['vin','company','tax','type','status','lockIn','date','updated'];downloadCsv('invoice-demo.csv',['VIN','企业名称','税号','发票种类','发票状态','授权/同步状态','开票日期','记录时间'],shown.map(x=>keys.map(k=>x[k])))}
 function exportBankCsv(){downloadCsv('bank-query-records.csv',['查询时间','所属银行','企业名称','税号','VIN 总数','查询结果'],bankExportRows(shown))}
 function exportSupplierCsv(){downloadCsv('supplier-call-records.csv',['平台调用时间','供应商名称','接口名称','企业名称','税号','VIN 总数','供应商响应 msg','调用结果'],shown.map(x=>[x.time,x.supplier||'中企数源','企业 VIN 数据批量推送',supplierCompanyExportColumn(x,'companyName'),supplierCompanyExportColumn(x,'taxNumber'),requestVinCount(x),x.response?.msg??'—',supplierResult(x)]))}

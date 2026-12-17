@@ -460,7 +460,7 @@ function detail(type,key){
   const responseData=Array.isArray(response?.data)?response.data:[];
   const responseSection='<details class="business-details" open><summary>供应商接口响应结果</summary>'+table(['code（业务状态码）','msg（提示信息）'],[[esc(response?.code??'—'),esc(response?.msg??'未取得供应商响应')]])+(responseData.length?'<div class="table-wrap" style="padding:0 12px 12px">'+table(['companyName（企业名称）','taxNumber（纳税人识别号）','lockIn（授权情况）','vin','fpzl（发票种类）','fpzt（发票状态）','kprq（开票日期）'],supplierResponseRows(x))+'</div>':'<div class="note">响应未包含 data 发票数据。</div>')+'</details>';
   const tech='<details class="tech-details"><summary>技术信息（供应商接口请求与响应报文）</summary><h3>请求行与 Header</h3><pre>POST '+esc(endpoint)+'\nContent-Type: application/json\nCharset: UTF-8\nappKey: [已配置值，脱敏]\ntimestamp: [13 位毫秒时间戳]\nnonce: [本次请求随机值]\nsign: [HMAC-SHA256 + Base64 签名值]\n\n签名原文：appKey + timestamp + nonce\n签名算法：HMAC-SHA256（Secret 作为密钥），结果进行标准 Base64 编码\nSecret 仅用于本地签名，不随请求发送。</pre><h3>Request Body（JSON 数组）</h3>'+json(requestGroups(x))+'<h3>Response Body（JSON）</h3>'+(response?json(response):'<p class="muted">未取得供应商响应体。</p>')+'</details>';
-  modal('供应商调用详情',kv({'平台调用时间':x.time,'供应商名称':x.supplier||config.name||'—','接口名称':'获取企业 VIN 状态','请求方式':'POST','接口地址':endpoint,'Content-Type':'application/json','字符编码':'UTF-8','鉴权 Header':'appKey、timestamp、nonce、sign','签名算法':'HMAC-SHA256 + Base64','HTTP 状态码':x.httpStatus??'—','响应 code':response?.code??'—','响应 msg':response?.msg??'—','调用结果':supplierResult(x)})+requestSection+responseSection+tech);
+  modal('供应商调用详情',kv({'平台调用时间':x.time,'响应 code':response?.code??'—','响应 msg':response?.msg??'—','调用结果':supplierResult(x)})+requestSection+responseSection+tech);
  }
 }
 function queryForm(bank){

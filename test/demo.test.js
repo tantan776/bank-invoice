@@ -233,12 +233,14 @@ test('failed manual query shows the supplier msg and preserves an existing invoi
  assert.equal(run('state.supplierlogs[0].httpStatus'),200);
  assert.equal(elements.toast.textContent,'查询失败：身份校验失败');
 });
-test('invoice archive result filter contains only successful archive states, not API failures',()=>{
+test('invoice archive uses authorization and sync status as the only data-return indicator',()=>{
  const {run,elements}=setup();
  run("go('invoice')");
- assert.ok(elements.page.innerHTML.includes('最近获取结果'));
- assert.ok(elements.page.innerHTML.includes('value="已返回发票数据"'));
- assert.ok(elements.page.innerHTML.includes('value="已返回历史数据"'));
+ assert.ok(elements.page.innerHTML.includes('授权/同步状态'));
+ assert.ok(elements.page.innerHTML.includes('今日已同步更新'));
+ assert.ok(elements.page.innerHTML.includes('今日未授权，展示为历史数据'));
+ assert.ok(!elements.page.innerHTML.includes('最近获取结果'));
+ assert.ok(!elements.page.innerHTML.includes('已返回历史数据'));
  assert.ok(!elements.page.innerHTML.includes('value="接口调用失败"'));
 });
 test('supplier success is one synchronous VIN status API call',()=>{

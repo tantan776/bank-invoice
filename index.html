@@ -391,7 +391,7 @@ function settings(){
  const rows=state.banks.map(x=>[esc(x.name),x.appKey?'••••••••':'未配置',enabled(x),ops(x)]);
  return heading('接入管理','银行管理：维护银行名称及接口鉴权凭证')+'<section class="panel"><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>';
 }
-function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;if(!$('dialog').open)$('dialog').showModal()}
+function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;$('dialog-body').onclick=e=>{const b=e.target.closest('[data-action="toggle-credentials"]');if(!b)return;const fields=$(' #dialog-body input[data-credential="1"]'.trim());const reveal=fields.some(x=>x.dataset.masked==='1');const bank=state.banks.find(x=>x.id===$('config-form')?.dataset.id)||{};fields.forEach(x=>{if(reveal){x.value=String(bank[x.name]||'');x.dataset.masked='0'}else{x.value=String(bank[x.name]||'').length>12?String(bank[x.name]).slice(0,8)+'*****'+String(bank[x.name]).slice(-4):(bank[x.name]?'••••••••':'');x.dataset.masked='1'}});b.textContent=reveal?'隐藏全部':'显示全部'};if(!$('dialog').open)$('dialog').showModal()}
 function kv(obj){return '<dl class="kv">'+Object.entries(obj).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
 const json=x=>'<pre>'+esc(JSON.stringify(x,null,2))+'</pre>';
 function bankResponseRows(x){
@@ -534,7 +534,8 @@ function submitQuery(form){
 
 function configForm(key){
  const x=state.banks.find(r=>r.id===key)||{};
- const field=(n,title,v,placeholder='')=>'<label>'+title+'<input type="'+(n==='name'?'text':'password')+'" name="'+n+'" value="'+esc(v||'')+'" placeholder="'+esc(placeholder)+'" autocomplete="off" required></label>';
+ const mask=v=>{v=String(v||'');return v.length>12?v.slice(0,8)+'*****'+v.slice(-4):v?'••••••••':' '};
+ const field=(n,title,v,placeholder='')=>'<label>'+title+'<input type="text" name="'+n+'" data-credential="'+(n==='appKey'||n==='secret'?'1':'0')+'" data-masked="'+(n==='appKey'||n==='secret'?'1':'0')+'" value="'+esc(n==='appKey'||n==='secret'?mask(v):v||'')+'" placeholder="'+esc(placeholder)+'" autocomplete="off" '+(n==='name'?'required':'')+'></label>';
  const credentials='<div class="credential-actions">'+btn('显示全部','toggle-credentials','','btn')+'</div><div class="fields">'+field('name','银行名称',x.name)+field('appKey','appKey',x.appKey,'请输入银行 appKey')+field('secret','Secret',x.secret,'请输入银行 Secret')+'</div>';
  modal(key?'编辑银行配置':'新增银行','<form id="config-form" data-id="'+esc(key)+'">'+credentials+'<button type="submit" class="btn primary">保存配置</button></form>');
 }
@@ -543,6 +544,9 @@ function saveConfig(form){
  Object.keys(f).forEach(k=>f[k]=String(f[k]).trim());
  const key=form.dataset.id;
  const old=state.banks.find(x=>x.id===key);
+ const appInput=form.elements.appKey,secretInput=form.elements.secret;
+ if(old&&appInput.dataset.masked==='1')f.appKey=old.appKey||'';
+ if(old&&secretInput.dataset.masked==='1')f.secret=old.secret||'';
  if(!f.name||!f.appKey||!f.secret){notify('请填写银行名称、appKey 和 Secret');return}
  if(old)Object.assign(old,f);
  else state.banks.push({...f,id:id('B'),enabled:true});

@@ -388,10 +388,10 @@ function settings(){
  const enabled=x=>badge(x.enabled?'已启用':'已停用');
  const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link');
  const headers=['银行名称','appKey','状态','操作'];
- const rows=state.banks.map(x=>[esc(x.name),x.appKey?'••••••••':'未配置',enabled(x),ops(x)]);
+ const rows=state.banks.map(x=>[esc(x.name),x.appKey?(x.appKey.length>12?esc(x.appKey.slice(0,8)+'*****'+x.appKey.slice(-4)):'••••••••'):'未配置',enabled(x),ops(x)]);
  return heading('接入管理','银行管理：维护银行名称及接口鉴权凭证')+'<section class="panel"><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>';
 }
-function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;$('dialog-body').onclick=e=>{const b=e.target.closest('[data-action="toggle-credentials"]');if(!b)return;const fields=$(' #dialog-body input[data-credential="1"]'.trim());const reveal=fields.some(x=>x.dataset.masked==='1');const bank=state.banks.find(x=>x.id===$('config-form')?.dataset.id)||{};fields.forEach(x=>{if(reveal){x.value=String(bank[x.name]||'');x.dataset.masked='0'}else{x.value=String(bank[x.name]||'').length>12?String(bank[x.name]).slice(0,8)+'*****'+String(bank[x.name]).slice(-4):(bank[x.name]?'••••••••':'');x.dataset.masked='1'}});b.textContent=reveal?'隐藏全部':'显示全部'};if(!$('dialog').open)$('dialog').showModal()}
+function modal(title,body){$('dialog-title').textContent=title;$('dialog-body').innerHTML=body;$('dialog-body').onclick=e=>{const b=e.target.closest('[data-action="toggle-credentials"]');if(!b)return;e.stopPropagation();const fields=$(' #dialog-body input[data-credential="1"]'.trim());const reveal=fields.some(x=>x.dataset.masked==='1');const bank=state.banks.find(x=>x.id===$('config-form')?.dataset.id)||{};fields.forEach(x=>{if(reveal){x.value=String(bank[x.name]||'');x.dataset.masked='0'}else{x.value=String(bank[x.name]||'').length>12?String(bank[x.name]).slice(0,8)+'*****'+String(bank[x.name]).slice(-4):(bank[x.name]?'••••••••':'');x.dataset.masked='1'}});b.textContent=reveal?'隐藏全部':'显示全部'};if(!$('dialog').open)$('dialog').showModal()}
 function kv(obj){return '<dl class="kv">'+Object.entries(obj).map(([k,v])=>'<dt>'+esc(k)+'</dt><dd>'+esc(v)+'</dd>').join('')+'</dl>'}
 const json=x=>'<pre>'+esc(JSON.stringify(x,null,2))+'</pre>';
 function bankResponseRows(x){

@@ -447,7 +447,7 @@ test('supplier detail follows the 2026-12-07 supplier API document and bank deta
  assert.ok(failed.includes('身份校验失败'));
  assert.ok(!failed.includes('400'));
  assert.ok(!failed.includes('2001'));
-});test('bank and supplier log pages share the filter layout and expose role-appropriate CSV exports',()=>{
+});test('bank and supplier log pages share the filter layout and export their confirmed columns',()=>{
  const {run,elements}=setup();
  run("go('banklog')");
  assert.ok(elements.page.innerHTML.includes('class="filters log-filters bank-filters"'));
@@ -465,18 +465,18 @@ test('supplier detail follows the 2026-12-07 supplier API document and bank deta
  assert.ok(elements.page.innerHTML.includes('data-action="export-supplier"'));
  assert.ok(!elements.page.innerHTML.includes('响应 code'));
  assert.ok(!elements.page.innerHTML.includes('HTTP 状态'));
- assert.ok(elements.page.innerHTML.includes('响应 msg'));
- assert.ok(elements.page.innerHTML.includes('<th>供应商名称</th>'));
- assert.ok(elements.page.innerHTML.includes('<th>接口名称</th>'));
+ assert.ok(elements.page.innerHTML.includes('供应商响应 msg'));
+ assert.ok(elements.page.innerHTML.includes('<th>所属银行</th>'));
+ assert.ok(!elements.page.innerHTML.includes('<th>供应商名称</th>'));
+ assert.ok(!elements.page.innerHTML.includes('<th>接口名称</th>'));
  const rows=JSON.parse(JSON.stringify(run('supplierExportRows(shown)')));
  assert.equal(rows.length,5);
- assert.deepEqual(rows[0],['2026-12-16 10:15:01','中企数源','企业 VIN 数据批量推送','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
- assert.deepEqual(rows[2],['2026-12-16 09:40:00','中企数源','企业 VIN 数据批量推送','示例汽车销售有限公司','91360100MA1DEMO001',1,'供应商接口请求失败（历史演示数据已按供应商接口规范归一）','失败']);
+ assert.deepEqual(rows[0],['2026-12-16 10:15:01','九江银行','示例汽车销售有限公司','91360100MA1DEMO001',2,'操作成功','成功']);
+ assert.deepEqual(rows[2],['2026-12-16 09:40:00','—','示例汽车销售有限公司','91360100MA1DEMO001',1,'身份校验失败','失败']);
  run("filters={status:'失败'};render()");
  assert.equal(run('shown.length'),3,'export source follows current filters, not only the current page');
  assert.equal(JSON.parse(JSON.stringify(run('supplierExportRows(shown)'))).length,3);
-});
-test('invoice page removes the three low-value KPI cards and splits daily/cumulative bank VIN and exception counts',()=>{
+});test('invoice page removes the three low-value KPI cards and splits daily/cumulative bank VIN and exception counts',()=>{
  const {run,elements}=setup();
  run("state.banklogs.forEach(x=>x.time=day()+' 10:00:00');state.supplierlogs.forEach(x=>x.time=day()+' 10:00:00');go('invoice')");
  const page=elements.page.innerHTML;

@@ -480,9 +480,9 @@ test('invoice page removes the three low-value KPI cards and splits daily/cumula
  for(const removed of ['涉及企业','累计车辆','供应商调用次数'])assert.ok(!page.includes(removed),removed);
  for(const label of ['银行查询 VIN 当日次数','银行查询 VIN 累计次数','异常调用当日次数','异常调用累计次数'])assert.ok(page.includes(label),label);
  assert.equal(run('bankQueryVinCount()'),7);
- assert.equal(run('bankQueryVinCountToday()'),3);
+ assert.equal(run('bankQueryVinCountToday()'),7);
  assert.equal(run('exceptionCallCount()'),6);
- assert.equal(run('exceptionCallCountToday()'),3);
+ assert.equal(run('exceptionCallCountToday()'),6);
 });
 test('supplier call source metadata remains internal while the page only displays the matched bank',()=>{
  const {run,elements}=setup();

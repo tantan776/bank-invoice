@@ -249,6 +249,13 @@ function seed(){
 let state;try{state=JSON.parse(localStorage.getItem(KEY))||seed();if(!Array.isArray(state.invoices)||!Array.isArray(state.supplierlogs)||!state.suppliers?.[0]?.endpoint)state=seed()}catch(e){state=seed()}
 state.banks.forEach(x=>{if(typeof x.appKey!=='string')x.appKey='';if(typeof x.secret!=='string')x.secret='';delete x.appKeyAlias;delete x.credentialStatus});
  state.banklogs=mergeBankFailureExamples(Array.isArray(state.banklogs)?state.banklogs:[]);
+state.banklogs=state.banklogs.filter(log=>Number(log.response?.code)!==3001);
+state.banklogs.forEach(log=>{
+ const code=Number(log.response?.code);
+ const message=String(log.response?.msg||'');
+ const corrected=({2001:403,2002:401,2003:402})[code]||(message.includes('身份校验失败')?403:message.includes('未开通接口权限')?401:message.includes('访问次数已达上限')?402:null);
+ if(corrected){log.response={...log.response,code:corrected,msg:corrected===403?'身份校验失败':corrected===401?'未开通接口权限':'该接口访问次数已达上限'};log.httpStatus=corrected;}
+});
 state.banklogs.forEach(log=>{
  if(!log.bankId){
   const bank=state.banks.find(x=>x.name===log.bank);

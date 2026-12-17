@@ -448,7 +448,7 @@ function supplierSourceBank(x){
   const bank=state.banks.find(b=>b.id===x.sourceBankId)||state.banks.find(b=>b.id===x.sourceCredentialId);
   return x.sourceBankName||bank?.name||'银行来源待确认';
  }
- return '平台内部';
+ return '—';
 }
 function supplierlog(){
  const rows=pagination(state.supplierlogs.filter(x=>eq(supplierResult(x),'status')&&match(requestCompanyText(x),'company')&&match(requestVinText(x),'vin')&&supplierDateInRange(x)));

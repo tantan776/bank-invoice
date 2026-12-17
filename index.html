@@ -412,7 +412,7 @@ function detail(type,key){
  const map={invoice:state.invoices,bank:state.banklogs,supplier:state.supplierlogs};
  const x=map[type]?.find(r=>r.id===key);if(!x)return;
  if(type==='invoice'){
-  modal('车辆发票详情',kv({'VIN':x.vin,'企业名称':x.company,'税号':x.tax,'发票种类':x.type,'发票状态':x.status,'开票日期':x.date,'供应商授权/同步状态（lockIn）':x.lockIn,'最近记录时间':x.updated,'数据来源':x.source})+'<h3>历史查询快照</h3>'+(x.history.length?json(x.history):'<p class="muted">暂无历史快照</p>'));
+  modal('车辆发票详情',kv({'VIN':x.vin,'企业名称':x.company,'税号':x.tax,'发票种类':x.type,'发票状态':x.status,'开票日期':x.date,'供应商授权/同步状态（lockIn）':x.lockIn,'最近记录时间':x.updated,'数据来源':x.source}));
  }else if(type==='bank'){
   const response=x.response&&typeof x.response.code==='number'?x.response:null;
   const requestRows=requestGroups(x).map(group=>[esc(group.companyName),esc(group.taxNumber),Array.isArray(group.vinList)?group.vinList.length:0,esc((group.vinList||[]).join('、'))]);
@@ -433,7 +433,7 @@ function detail(type,key){
  }
 }
 function queryForm(bank){
- const intro=bank?'模拟银行 API 请求：平台接收银行请求后调用供应商，并分别生成银行查询记录与供应商调用记录；不会发送真实网络请求。':'手动查询：平台通过供应商接口获取最新发票信息；成功且返回发票明细时更新档案，失败仅展示提示并记录供应商调用日志。手动查询不生成银行查询记录。当前为原型演示，使用模拟响应，不会发送真实网络请求。';
+ const intro=bank?'模拟银行 API 请求：平台接收银行请求后调用供应商，并分别生成银行查询记录与供应商调用记录；不会发送真实网络请求。':'';
  const bankField=bank?'<label>银行<select name="bankId" required>'+state.banks.filter(x=>x.enabled).map(x=>'<option value="'+esc(x.id)+'">'+esc(x.name)+'</option>').join('')+'</select></label>':'';
  const submitLabel=bank?'提交模拟请求':'确认查询并调用供应商';
  const scenarios=[

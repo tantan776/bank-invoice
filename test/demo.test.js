@@ -14,7 +14,7 @@ function setup(saved=null){
   [Symbol.iterator](){return Object.entries(this.form.values)[Symbol.iterator]()}
  }
  const context=vm.createContext({
-  document:{getElementById:k=>elements[k]??=( {innerHTML:'',textContent:'',open:false,showModal(){this.open=true},close(){this.open=false}}),addEventListener(){}},
+  document:{body:{classList:{toggle(){},remove(){}}},getElementById:k=>elements[k]??=( {innerHTML:'',textContent:'',open:false,showModal(){this.open=true},close(){this.open=false}}),addEventListener(){}},
   localStorage:{getItem(k){if(k==='bank-invoice-demo-v3-users')return JSON.stringify([{id:'TEST-ADMIN',name:'测试管理员',phone:'13800000000',role:'superadmin',passwordHash:'test-hash',createdAt:'2026-12-17'}]);return saved},setItem(){}},
   sessionStorage:{getItem(){return 'TEST-ADMIN'},setItem(){},removeItem(){}},
   TextEncoder:require('node:util').TextEncoder,
@@ -631,8 +631,8 @@ test('platform branding uses the Changjiu invoice logo and title',()=>{
 
 test('login and personnel management expose first-admin setup and restricted edit fields',()=>{
  assert.ok(html.includes('首次使用，请创建首位超级管理员'));
- assert.ok(html.includes('id="login-form"'));
- assert.ok(html.includes('id="setup-form"'));
+ assert.ok(html.includes("'login-form'"));
+ assert.ok(html.includes("'setup-form'"));
  const {run,elements}=setup();
  run("go('people')");
  assert.ok(elements.page.innerHTML.includes('人员信息'));

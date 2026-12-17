@@ -447,7 +447,7 @@ function queryForm(bank){
   ['3002','3002 服务内部异常'],
   ['transport','网络/网关异常（未取得供应商响应）']
  ];
- const body='<div class="note">'+intro+'</div>'
+ const body=(bank?'<div class="note">'+intro+'</div>':'')
   +'<form id="query-form" data-bank="'+(bank?'yes':'no')+'">'
   +'<div class="fields">'+bankField
   +'<label>企业名称<input name="companyName" placeholder="输入企业名称" required></label>'

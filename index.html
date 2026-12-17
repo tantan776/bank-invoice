@@ -386,7 +386,7 @@ function supplierlog(){
 }
 function settings(){
  const enabled=x=>badge(x.enabled?'已启用':'已停用');
- const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link');
+ const ops=x=>btn('编辑','edit-config',x.id,'link')+'　'+btn(x.enabled?'停用':'启用','toggle-config',x.id,'link')+'　'+btn('删除','delete-config',x.id,'link danger');
  const headers=['银行名称','appKey','状态','操作'];
  const rows=state.banks.map(x=>[esc(x.name),x.appKey?(x.appKey.length>12?esc(x.appKey.slice(0,8)+'*****'+x.appKey.slice(-4)):'••••••••'):'未配置',enabled(x),ops(x)]);
  return heading('接入管理','银行管理：维护银行名称及接口鉴权凭证')+'<section class="panel"><div class="toolbar" style="margin-bottom:12px"><div class="space"></div>'+btn('新增','edit-config','','btn primary')+'</div>'+table(headers,rows)+'</section>';
@@ -539,6 +539,13 @@ function configForm(key){
  const credentials='<div class="credential-actions">'+btn('显示全部','toggle-credentials','','btn')+'</div><div class="fields">'+field('name','银行名称',x.name)+field('appKey','appKey',x.appKey,'请输入银行 appKey')+field('secret','Secret',x.secret,'请输入银行 Secret')+'</div>';
  modal(key?'编辑银行配置':'新增银行','<form id="config-form" data-id="'+esc(key)+'">'+credentials+'<button type="submit" class="btn primary">保存配置</button></form>');
 }
+function deleteConfig(key,approved=false){
+ const x=state.banks.find(r=>r.id===key);
+ if(!x)return;
+ if(!approved&&!confirm('确定删除银行配置「'+x.name+'」？删除后该银行将无法继续发起查询，历史查询记录不会删除。'))return;
+ state.banks=state.banks.filter(r=>r.id!==key);
+ save();render();notify('银行配置已删除，历史查询记录保留');
+}
 function saveConfig(form){
  const f=Object.fromEntries(new FormData(form));
  Object.keys(f).forEach(k=>f[k]=String(f[k]).trim());
@@ -564,7 +571,7 @@ function supplierExportRows(rows){return rows.map(x=>[x.time,supplierSourceBank(
 function exportCsv(){const keys=['vin','company','tax','type','status','lockIn','date','updated'];downloadCsv('invoice-demo.csv',['VIN','企业名称','税号','发票种类','发票状态','授权/同步状态','开票日期','记录时间'],shown.map(x=>keys.map(k=>x[k])))}
 function exportBankCsv(){downloadCsv('bank-query-records.csv',['查询时间','所属银行','企业名称','税号','VIN 总数','查询结果'],bankExportRows(shown))}
 function exportSupplierCsv(){downloadCsv('supplier-call-records.csv',['平台调用时间','所属银行','企业名称','税号','VIN 总数','响应 msg','调用结果'],supplierExportRows(shown))}
-document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,k=b.dataset.id||'';if(a==='nav')go(k);else if(a==='close')$('dialog').close();else if(a==='reset-filter'){filters={};offset=0;render()}else if(a==='prev'){offset=Math.max(0,offset-1);render()}else if(a==='next'){offset=Math.min(Math.max(0,Math.ceil(shown.length/10)-1),offset+1);render()}else if(a==='tab'){tab=k;render()}else if(a==='new-query'||a==='bank-query')queryForm(a==='bank-query');else if(a.endsWith('-detail'))detail(a.split('-')[0],k);else if(a==='edit-config')configForm(k);else if(a==='toggle-credentials'){const fields=document.querySelectorAll('#dialog-body input[name="appKey"], #dialog-body input[name="secret"]');const reveal=fields.some(x=>x.type==='password');fields.forEach(x=>x.type=reveal?'text':'password');b.textContent=reveal?'隐藏全部':'显示全部'}else if(a==='toggle-config'){const x=state[tab].find(r=>r.id===k);if(x){x.enabled=!x.enabled;save();render();notify('启停状态已更新')}}else if(a==='export')exportCsv();else if(a==='export-bank')exportBankCsv();else if(a==='export-supplier')exportSupplierCsv();else if(a==='reset-demo'&&confirm('清除当前浏览器演示操作并恢复初始数据？')){state=seed();save();go('invoice');notify('演示数据已重置')}});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-action]');if(!b)return;const a=b.dataset.action,k=b.dataset.id||'';if(a==='nav')go(k);else if(a==='close')$('dialog').close();else if(a==='reset-filter'){filters={};offset=0;render()}else if(a==='prev'){offset=Math.max(0,offset-1);render()}else if(a==='next'){offset=Math.min(Math.max(0,Math.ceil(shown.length/10)-1),offset+1);render()}else if(a==='tab'){tab=k;render()}else if(a==='new-query'||a==='bank-query')queryForm(a==='bank-query');else if(a.endsWith('-detail'))detail(a.split('-')[0],k);else if(a==='edit-config')configForm(k);else if(a==='toggle-credentials'){const fields=document.querySelectorAll('#dialog-body input[name="appKey"], #dialog-body input[name="secret"]');const reveal=fields.some(x=>x.type==='password');fields.forEach(x=>x.type=reveal?'text':'password');b.textContent=reveal?'隐藏全部':'显示全部'}else if(a==='toggle-config'){const x=state[tab].find(r=>r.id===k);if(x){x.enabled=!x.enabled;save();render();notify('启停状态已更新')}}else if(a==='delete-config')deleteConfig(k);else if(a==='export')exportCsv();else if(a==='export-bank')exportBankCsv();else if(a==='export-supplier')exportSupplierCsv();else if(a==='reset-demo'&&confirm('清除当前浏览器演示操作并恢复初始数据？')){state=seed();save();go('invoice');notify('演示数据已重置')}});
 document.addEventListener('submit',e=>{e.preventDefault();const f=e.target;if(f.id==='filters'){const next=Object.fromEntries(new FormData(f));if((page==='banklog'||page==='supplierlog')&&next.startDate&&next.endDate&&next.startDate>next.endDate){notify('开始日期不能晚于结束日期');return}filters=next;offset=0;render()}else if(f.id==='query-form')submitQuery(f);else if(f.id==='config-form')saveConfig(f)});
 render();
 </script></body></html>

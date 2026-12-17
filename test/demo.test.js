@@ -259,10 +259,12 @@ test('invoice archive uses authorization and sync status as the only data-return
 test('supplier success is one synchronous VIN status API call',()=>{
  const {run}=setup();
  run('submitQuery('+queryForm('今日已同步更新')+')');
- assert.equal(run('state.supplierlogs[0].type'),'获取企业 VIN 状态');
+ assert.equal(run('state.supplierlogs[0].type'),'企业 VIN 数据批量推送');
+ assert.ok(run('state.supplierlogs[0].endpoint').endsWith('/api/v1/invoice/vin/batch/push'));
  assert.equal(run('state.supplierlogs[0].response.code'),200);
  assert.equal(run("supplierResult(state.supplierlogs[0])"),'成功');
- assert.equal(run('state.supplierlogs[0].response.data[0].lockIn'),'今日已同步更新');
+ assert.equal(run('state.supplierlogs[0].response.data'),undefined);
+ assert.equal(run('state.supplierlogs[0].response.msg'),'操作成功');
  assert.equal(run("state.invoices.find(i=>i.vin==='TEST0000000000008').result"),'已返回发票数据');
  assert.equal(run('state.banklogs[0].response.data[0].lockIn'),'今日已同步更新');
  assert.equal(run('exceptionCallCount()'),6);
@@ -351,6 +353,8 @@ test('bank detail exposes request and response JSON bodies, not standalone trace
  const body=elements['dialog-body'].innerHTML;
  assert.ok(body.includes('请求 Body（JSON）'));
  assert.ok(body.includes('响应 Body（JSON）'));
+ assert.ok(body.includes('响应 Body（JSON）'));
+ assert.ok(!body.includes('返回发票信息'));
  assert.ok(body.includes('companyName'));
  assert.ok(body.includes('code')&&body.includes('200'));
  assert.ok(body.includes('响应 code'));
@@ -429,19 +433,21 @@ test('supplier call result has only success or failure and respects HTTP plus su
  assert.ok(!elements.page.innerHTML.includes('传输失败'));
  assert.ok(!elements.page.innerHTML.includes('未取得响应'));
 });
-test('supplier detail follows bank modal layout but renders supplier API request and response fields',()=>{
+test('supplier detail follows supplier push API contract rather than bank invoice response fields',()=>{
  const {run,elements}=setup();
  run("detail('supplier','SL-001')");
  const body=elements['dialog-body'].innerHTML;
- for(const field of ['所属银行','九江银行','供应商名称','接口名称','请求方式','接口地址','响应 msg','调用结果','companyName','taxNumber','vinList','lockIn','fpzl','fpzt','kprq'])assert.ok(body.includes(field),field);
+ for(const field of ['来源银行','九江银行','供应商名称','企业 VIN 数据批量推送','请求方式','接口地址','响应 msg','响应 code','调用结果','companyName','taxNumber','vinList','HMAC-SHA256','Content-Type'])assert.ok(body.includes(field),field);
  assert.ok(!body.includes('调用来源'));
  assert.ok(!body.includes('银行接口调用'));
   for(const unavailable of ['银行接入配置 ID','关联银行请求 ID','内部操作人'])assert.ok(!body.includes(unavailable),unavailable);
- for(const hidden of ['Content-Type','字符编码','鉴权方式','HTTP 状态','响应 code'])assert.ok(!body.includes(hidden),hidden);
+ for(const hidden of ['lockIn','fpzl','fpzt','kprq','发票种类','发票状态','开票日期'])assert.ok(!body.includes(hidden),hidden);
  assert.ok(body.includes('<details class="business-details" open><summary>请求企业及车辆</summary>'));
  assert.ok(body.includes('<details class="business-details" open><summary>供应商返回数据</summary>'));
  assert.ok(body.includes('<details class="tech-details"><summary>技术排查信息（请求与响应报文）</summary>'));
  assert.ok(body.includes('请求 Body（JSON 数组）'));
+ assert.ok(body.includes('/api/v1/invoice/vin/batch/push'));
+ assert.ok(body.includes('该推送接口成功响应仅包含 code、msg'));
  assert.ok(body.includes('响应 Body（JSON）'));
  assert.ok(!body.includes('鉴权说明'));
  assert.ok(!body.includes('接口错误码'));
